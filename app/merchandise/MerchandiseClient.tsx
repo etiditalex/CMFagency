@@ -208,6 +208,13 @@ export default function MerchandiseClient({
     return deals;
   }, [merchandise]);
 
+  const browsing = selectedCategory === "All" && !searchQuery.trim() && !savedOnly && !saleOnly && !inStockOnly && priceBand === "all" && sort === "featured";
+  const featured = merchandise.filter(item => item.image && item.inStock);
+  const collections = [
+    { title: "Best sellers", items: featured.filter(item => item.orders > 0).sort((a, b) => b.orders - a.orders).slice(0, 3) },
+    { title: "Budget finds", items: [...featured].sort((a, b) => a.price - b.price).slice(0, 3) },
+  ].filter(group => group.items.length > 0);
+
   const categories = useMemo(() => {
     const names = new Set<string>(SUPPLIER_DEPARTMENTS.map((item) => item.id));
     for (const item of merchandise) {
@@ -289,10 +296,10 @@ export default function MerchandiseClient({
     (priceBand !== "all" ? 1 : 0) + (inStockOnly ? 1 : 0) + (saleOnly ? 1 : 0) + (savedOnly ? 1 : 0);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F6F7FB] pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ paddingTop: "var(--site-nav-height)" }}>
-      <header className="bg-[#191919] text-white">
+    <div className="min-h-screen overflow-x-hidden bg-white pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ paddingTop: "var(--site-nav-height)" }}>
+      <header className="border-b bg-white text-[#191919]">
         <div className="container-custom grid grid-cols-[1fr_auto] items-center gap-3 py-4 md:flex md:gap-6">
-          <h1 className="!m-0 !text-left !text-2xl !font-bold !text-white">CMF Shop</h1>
+          <h1 className="!m-0 !text-left !text-2xl !font-bold !text-black">CMF Shop</h1>
           <div className="col-span-2 row-start-2 min-w-0 md:flex-1">
           <form
             className="min-w-0 flex-1"
@@ -324,7 +331,7 @@ export default function MerchandiseClient({
           </div>
           <Link href="/cart" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><ShoppingCart size={20} /> Cart</Link>
         </div>
-        {supplierNote && <p className="container-custom pb-3 text-sm text-white">{supplierNote}</p>}
+        {supplierNote && <p className="container-custom pb-3 text-sm text-gray-700">{supplierNote}</p>}
       </header>
 
       <section className="container-custom py-4 md:py-8">
@@ -365,20 +372,44 @@ export default function MerchandiseClient({
           })}
         </div>
 
-        {heroOffers.length > 0 && (
-          <section aria-labelledby="shop-deals" className="mb-6 rounded-2xl bg-[#fff1ec] p-4 sm:p-6">
-            <h2 id="shop-deals" className="!mb-4 !text-left !text-2xl !font-bold">Shop deals</h2>
-            <div className="grid grid-flow-col auto-cols-[minmax(150px,62%)] gap-3 overflow-x-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
+        {browsing && heroOffers.length > 0 && (
+          <section className="mb-7 bg-black px-4 py-5 text-white md:px-8">
+            <h2 className="!mb-3 !text-left !text-3xl !font-bold !text-white">CMF Shop deals</h2>
+            <div className="flex gap-2 overflow-x-auto pb-1">
               {heroOffers.map(offer => (
-                <Link key={offer.key} href={offer.href} className="flex items-center gap-3 rounded-xl bg-white p-3">
-                  {offer.image && <Image src={offer.image} alt="" width={72} height={72} unoptimized={!canOptimizeRemoteImage(offer.image)} className="h-16 w-16 rounded-lg object-cover" />}
-                  <div className="min-w-0 text-left"><p className="truncate text-sm">{offer.name}</p><strong className="text-[#bf3219]">{offer.title}</strong><p className="text-xs">{offer.detail}</p></div>
+                <Link key={offer.key} href={offer.href} className="min-w-36 shrink-0 border-l-4 border-rose-500 bg-white px-4 py-2 text-left">
+                  <strong className="block text-rose-700">{offer.title}</strong>
+                  <span className="text-xs text-gray-800">{offer.detail}</span>
                 </Link>
               ))}
             </div>
           </section>
         )}
-        <h2 className="!mb-3 !text-left !text-2xl !font-bold">{selectedCategory === "All" ? "Shop all products" : selectedCategory}</h2>
+        {browsing && collections.length > 0 && (
+          <section className="mb-8">
+            <h2 className="!mb-4 !text-center !text-2xl">Featured finds</h2>
+            <div className="grid gap-4 md:grid-flow-col md:auto-cols-fr">
+              {collections.map(group => (
+                <section key={group.title} className="border border-gray-200 p-3 md:p-5">
+                  <h3 className="!mb-3 !text-center !text-lg">{group.title}</h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    {group.items.map(item => (
+                      <Link key={item.id} href={`/merchandise/${item.id}`} className="min-w-0 text-left">
+                        <Image src={item.image} alt="" width={160} height={160} unoptimized={!canOptimizeRemoteImage(item.image)} className="aspect-square w-full object-cover" />
+                        <span className="mt-1 line-clamp-2 text-xs">{item.name}</span>
+                        <strong className="text-sm text-rose-700">{formatKes(item.price)}</strong>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </section>
+        )}
+        {browsing && promoAds.length > 0 && (
+          <section className="mb-8"><BlogPromoCarousel ads={promoAds} imageMaxClass="max-h-[min(360px,45vh)]" /></section>
+        )}
+        <h2 className="!mb-4 !text-center !text-2xl !font-bold">{browsing ? "More to love" : selectedCategory === "All" ? "Shop results" : selectedCategory}</h2>
         <div className="mb-4 rounded-2xl border border-[#E4E7EF] bg-white p-3 sm:mb-5">
           <div className="flex items-center gap-2 sm:hidden">
             <button
@@ -660,13 +691,6 @@ export default function MerchandiseClient({
         ) : null}
       </AnimatePresence>
 
-      {promoAds.length > 0 ? (
-        <section className="bg-white py-12">
-          <div className="container-custom max-w-4xl">
-            <BlogPromoCarousel ads={promoAds} imageMaxClass="max-h-[min(420px,55vh)]" />
-          </div>
-        </section>
-      ) : null}
     </div>
   );
 }
