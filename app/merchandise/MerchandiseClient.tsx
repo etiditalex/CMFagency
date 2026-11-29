@@ -210,11 +210,14 @@ export default function MerchandiseClient({
 
   const browsing = selectedCategory === "All" && !searchQuery.trim() && !savedOnly && !saleOnly && !inStockOnly && priceBand === "all" && sort === "featured";
   const featured = merchandise.filter(item => item.image && item.inStock);
+  const byPrice = [...featured].sort((a, b) => a.price - b.price);
+  const deals = featured.filter(item => discountPercent(item.price, item.originalPrice));
+  const topPicks = [...featured].sort((a, b) => b.orders - a.orders);
   const collections = [
-    { title: "Best sellers", items: featured.filter(item => item.orders > 0).sort((a, b) => b.orders - a.orders).slice(0, 3) },
-    { title: "Budget finds", items: [...featured].sort((a, b) => a.price - b.price).slice(0, 3) },
-  ].filter(group => group.items.length > 0);
-
+    { title: "Budget finds", items: byPrice.slice(0, 3) },
+    { title: deals.length ? "SuperDeals" : "Featured picks", items: (deals.length ? deals : topPicks).slice(0, 3) },
+  ];
+  const departments = Array.from(new Set(featured.map(item => item.category).filter(Boolean))).slice(0, 2);
   const categories = useMemo(() => {
     const names = new Set<string>(SUPPLIER_DEPARTMENTS.map((item) => item.id));
     for (const item of merchandise) {
@@ -372,9 +375,11 @@ export default function MerchandiseClient({
           })}
         </div>
 
-        {browsing && heroOffers.length > 0 && (
-          <section className="mb-7 bg-black px-4 py-5 text-white md:px-8">
-            <h2 className="!mb-3 !text-left !text-3xl !font-bold !text-white">CMF Shop deals</h2>
+        {browsing && (
+          <section className="relative isolate mb-0 overflow-hidden bg-black px-4 py-6 text-white shadow-[0_0_0_100vmax_black] [clip-path:inset(0_-100vmax)] md:px-8 md:pr-[38%]">
+            <div aria-hidden="true" className="absolute inset-y-0 right-5 hidden -skew-x-6 items-center text-6xl font-black leading-none text-pink-500 md:flex">CMF<br />FINDS</div>
+            <h2 className="!mb-3 !text-left !text-3xl !font-bold !text-white">{heroOffers.length ? "CMF Shop deals" : "Shop the collection"}</h2>
+            {!heroOffers.length && <a href="#shop-products" className="inline-block bg-white px-4 py-2 text-sm font-semibold text-black">Browse products</a>}
             <div className="flex gap-2 overflow-x-auto pb-1">
               {heroOffers.map(offer => (
                 <Link key={offer.key} href={offer.href} className="min-w-36 shrink-0 border-l-4 border-rose-500 bg-white px-4 py-2 text-left">
@@ -385,9 +390,10 @@ export default function MerchandiseClient({
             </div>
           </section>
         )}
-        {browsing && collections.length > 0 && (
+        {browsing && <div className="mb-7 bg-neutral-100 py-2 text-center text-xs">Prices in KSh - M-Pesa and card checkout</div>}
+        {browsing && featured.length > 0 && (
           <section className="mb-8">
-            <h2 className="!mb-4 !text-center !text-2xl">Featured finds</h2>
+            <h2 className="!mb-4 !text-center !text-2xl">{deals.length ? "Today's deals" : "Featured finds"}</h2>
             <div className="grid gap-4 md:grid-flow-col md:auto-cols-fr">
               {collections.map(group => (
                 <section key={group.title} className="border border-gray-200 p-3 md:p-5">
@@ -406,10 +412,31 @@ export default function MerchandiseClient({
             </div>
           </section>
         )}
+        {browsing && departments.length > 0 && (
+          <section className="relative isolate mb-10 overflow-hidden bg-neutral-800 p-4 md:p-8">
+            <Image src={featured[0].image} alt="" fill sizes="100vw" unoptimized={!canOptimizeRemoteImage(featured[0].image)} className="-z-10 object-cover opacity-30" />
+            <h2 className="!mb-5 !text-left !text-2xl !font-bold !text-white">Shop by department</h2>
+            <div className="grid gap-4 md:grid-flow-col md:auto-cols-fr">
+              {departments.map(department => (
+                <section key={department} className="bg-white p-4">
+                  <h3 className="!mb-3 !text-center !text-lg">{department}</h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    {featured.filter(item => item.category === department).slice(0, 3).map(item => (
+                      <Link key={item.id} href={`/merchandise/${item.id}`} aria-label={item.name}>
+                        <Image src={item.image} alt="" width={160} height={160} unoptimized={!canOptimizeRemoteImage(item.image)} className="aspect-square w-full object-cover" />
+                        <span className="text-xs font-semibold">{formatKes(item.price)}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </section>
+        )}
         {browsing && promoAds.length > 0 && (
           <section className="mb-8"><BlogPromoCarousel ads={promoAds} imageMaxClass="max-h-[min(360px,45vh)]" /></section>
         )}
-        <h2 className="!mb-4 !text-center !text-2xl !font-bold">{browsing ? "More to love" : selectedCategory === "All" ? "Shop results" : selectedCategory}</h2>
+        <h2 id="shop-products" className="scroll-mt-28 !mb-4 !text-center !text-2xl !font-bold">{browsing ? "More to love" : selectedCategory === "All" ? "Shop results" : selectedCategory}</h2>
         <div className="mb-4 rounded-2xl border border-[#E4E7EF] bg-white p-3 sm:mb-5">
           <div className="flex items-center gap-2 sm:hidden">
             <button
@@ -499,7 +526,7 @@ export default function MerchandiseClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-x-3 md:gap-y-6 lg:grid-cols-5">
           {loadingCatalog &&
             [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={`sk-${i}`} className="overflow-hidden rounded-2xl border border-[#E4E7EF] bg-white">
