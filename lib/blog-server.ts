@@ -200,7 +200,7 @@ function trimListingExcerpt(post: BlogListingRow): BlogListingRow {
   };
 }
 
-async function loadBlogIndexData(): Promise<{
+async function loadBlogIndexData(page: number): Promise<{
   posts: BlogListingRow[];
   sidebarAds: BlogSidebarAdRow[];
   trending: BlogTrendingRow[];
@@ -217,7 +217,8 @@ async function loadBlogIndexData(): Promise<{
       .select("id, slug, title, excerpt, author, category, image_url, published_at")
       .not("published_at", "is", null)
       .order("published_at", { ascending: false })
-      .limit(BLOG_LISTING_PAGE_SIZE + 1),
+      .order("id", { ascending: false })
+      .range((page - 1) * BLOG_LISTING_PAGE_SIZE, page * BLOG_LISTING_PAGE_SIZE),
     supabase
       .from("fusion_blogs")
       .select("slug, title")
@@ -260,7 +261,7 @@ async function loadBlogIndexData(): Promise<{
 const getBlogIndexDataCached = unstable_cache(loadBlogIndexData, ["blog-index-data-v2"], BLOG_CACHE);
 
 /** Request-level dedupe wrapper around cross-request cached loader. */
-export const getBlogIndexData = cache(async () => getBlogIndexDataCached());
+export const getBlogIndexData = cache(async (page = 1) => getBlogIndexDataCached(page));
 
 export type BlogSitemapRow = { slug: string; published_at: string; updated_at: string | null };
 

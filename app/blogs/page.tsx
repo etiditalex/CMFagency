@@ -8,8 +8,10 @@ export { metadata };
 /** Skip build-time prerender (Vercel 60s limit). Listing data is still cached for 120s. */
 export const dynamic = "force-dynamic";
 
-export default async function BlogsPage() {
-  const { posts, sidebarAds, trending, columnPosts, listingTruncated } = await getBlogIndexData();
+export default async function BlogsPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const requestedPage = Number((await searchParams).page);
+  const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+  const { posts, sidebarAds, trending, columnPosts, listingTruncated } = await getBlogIndexData(page);
   return (
     <div className="pt-28 md:pt-32 min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-transparent">
       <BlogListingJsonLd posts={posts} />
@@ -22,6 +24,7 @@ export default async function BlogsPage() {
         initialSidebarAds={sidebarAds}
         initialTrending={trending}
         initialColumnPosts={columnPosts}
+        page={page}
         listingTruncated={listingTruncated}
       />
     </div>

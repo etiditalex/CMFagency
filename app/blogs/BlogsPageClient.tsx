@@ -27,6 +27,7 @@ type Props = {
   initialSidebarAds: BlogSidebarAdRow[];
   initialTrending: BlogTrendingRow[];
   initialColumnPosts: BlogColumnSidebarRow[];
+  page: number;
   listingTruncated: boolean;
 };
 
@@ -35,6 +36,7 @@ export default function BlogsPageClient({
   initialSidebarAds,
   initialTrending,
   initialColumnPosts,
+  page,
   listingTruncated,
 }: Props) {
   return (
@@ -130,11 +132,11 @@ export default function BlogsPageClient({
                 })
               )}
             </div>
-            {listingTruncated && initialPosts.length > 0 && (
-              <p className="text-center text-sm text-gray-600 max-w-2xl mx-auto">
-                Showing the {initialPosts.length} most recent articles. Older posts stay available at their usual article
-                URLs.
-              </p>
+            {(page > 1 || listingTruncated) && (
+              <nav aria-label="Blog pages" className="flex justify-center gap-6">
+                {page > 1 && <Link href={page === 2 ? "/blogs" : `/blogs?page=${page - 1}`}>Newer posts</Link>}
+                {listingTruncated && <Link href={`/blogs?page=${page + 1}`}>Older posts</Link>}
+              </nav>
             )}
           </div>
 
