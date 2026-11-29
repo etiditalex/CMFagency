@@ -205,19 +205,8 @@ export default function MerchandiseClient({
         image: item.image,
         name: item.name,
       }));
-    if (deals.length > 0) return deals;
-    return [
-      { key: "pay", href: null as string | null, title: "M-Pesa or card", detail: "checkout on this site", chip: "Kenya checkout", image: "", name: "" },
-      { key: "price", href: null as string | null, title: "Prices in KSh", detail: "supplier sale, shown here", chip: "Pay on this site", image: "", name: "" },
-      { key: "ship", href: "/cart", title: "Ships to Kenya", detail: "usually 7–20 days", chip: "Delivery", image: "", name: "" },
-    ];
+    return deals;
   }, [merchandise]);
-
-  const heroPercent = useMemo(() => {
-    return merchandise.reduce((max, item) => Math.max(max, discountPercent(item.price, item.originalPrice) ?? 0), 0);
-  }, [merchandise]);
-
-  const heroVisual = heroOffers.find((offer) => offer.image) ?? merchandise.find((item) => item.image);
 
   const categories = useMemo(() => {
     const names = new Set<string>(SUPPLIER_DEPARTMENTS.map((item) => item.id));
@@ -301,53 +290,12 @@ export default function MerchandiseClient({
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#F6F7FB] pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ paddingTop: "var(--site-nav-height)" }}>
-      <header className="bg-[#1148C0] text-white">
-        <div className="relative mx-auto flex max-w-[1200px] items-center px-4 py-4 md:min-h-[240px] md:px-8">
-          <div className="relative z-10 min-w-0 flex-1 md:max-w-[680px]">
-            <p className="text-sm font-bold leading-snug text-white sm:text-xl sm:leading-none">Sale ends: Dec 4, 10:59 (GMT+3)</p>
-            <h1 className="!mt-2 !bg-gradient-to-r !from-white !via-[#E7EEFB] !to-[#2CBD71] !bg-clip-text !text-[28px] !font-black !leading-none !tracking-tight !text-transparent sm:!text-[34px] md:!text-[42px]">
-              {heroPercent > 0 ? `UP TO ${heroPercent}% OFF` : "UP TO 80% OFF"}
-            </h1>
-            <div className="-mx-4 mt-4 flex h-[104px] snap-x snap-mandatory overflow-x-auto bg-[#E7EEFB] px-4 [scrollbar-width:none] sm:mx-0 sm:h-[110px] sm:max-w-[560px] sm:px-0 [&::-webkit-scrollbar]:hidden">
-              {heroOffers.map((offer, index) => {
-                const body = (
-                  <span className={`flex h-full w-[136px] shrink-0 snap-start flex-col px-2.5 py-2 sm:w-[148px] ${index > 0 ? "border-l border-dashed border-[#1148C0]/35" : ""}`}>
-                    <span className="truncate text-[15px] font-bold leading-6 text-[#0D3A99]">{offer.title}</span>
-                    <span className="truncate text-xs font-normal leading-6 text-[#1148C0]">{offer.detail}</span>
-                    <span className="mt-auto inline-flex h-6 max-w-full items-center truncate bg-white px-1.5 text-[13px] font-bold leading-6 text-[#1148C0]">
-                      {offer.chip}
-                    </span>
-                  </span>
-                );
-                return offer.href ? (
-                  <Link key={offer.key} href={offer.href} className="flex shrink-0">
-                    {body}
-                  </Link>
-                ) : (
-                  <div key={offer.key} className="flex shrink-0">
-                    {body}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          {heroVisual && "image" in heroVisual && heroVisual.image ? (
-            <div className="absolute inset-y-0 right-0 hidden w-[387px] md:block">
-              <Image
-                src={heroVisual.image}
-                alt={heroVisual.name || "Shop deal"}
-                fill
-                sizes="387px"
-                referrerPolicy="no-referrer"
-                unoptimized={!canOptimizeRemoteImage(heroVisual.image)}
-                className="object-cover object-center"
-              />
-            </div>
-          ) : null}
-        </div>
-        <div className="border-t border-white/10 bg-white">
+      <header className="bg-[#191919] text-white">
+        <div className="container-custom grid grid-cols-[1fr_auto] items-center gap-3 py-4 md:flex md:gap-6">
+          <h1 className="!m-0 !text-left !text-2xl !font-bold !text-white">CMF Shop</h1>
+          <div className="col-span-2 row-start-2 min-w-0 md:flex-1">
           <form
-            className="container-custom py-3"
+            className="min-w-0 flex-1"
             onSubmit={(event) => {
               event.preventDefault();
               setSelectedCategory("All");
@@ -358,6 +306,7 @@ export default function MerchandiseClient({
               <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#6B6B7A]" />
               <input
                 type="search"
+                aria-label="Search merchandise"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search products"
@@ -372,8 +321,10 @@ export default function MerchandiseClient({
               </button>
             </label>
           </form>
-          {supplierNote ? <p className="container-custom pb-3 text-sm text-[#6B6B7A]">{supplierNote}</p> : null}
+          </div>
+          <Link href="/cart" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><ShoppingCart size={20} /> Cart</Link>
         </div>
+        {supplierNote && <p className="container-custom pb-3 text-sm text-white">{supplierNote}</p>}
       </header>
 
       <section className="container-custom py-4 md:py-8">
@@ -414,6 +365,20 @@ export default function MerchandiseClient({
           })}
         </div>
 
+        {heroOffers.length > 0 && (
+          <section aria-labelledby="shop-deals" className="mb-6 rounded-2xl bg-[#fff1ec] p-4 sm:p-6">
+            <h2 id="shop-deals" className="!mb-4 !text-left !text-2xl !font-bold">Shop deals</h2>
+            <div className="grid grid-flow-col auto-cols-[minmax(150px,62%)] gap-3 overflow-x-auto sm:grid-flow-row sm:grid-cols-2 lg:grid-cols-4">
+              {heroOffers.map(offer => (
+                <Link key={offer.key} href={offer.href} className="flex items-center gap-3 rounded-xl bg-white p-3">
+                  {offer.image && <Image src={offer.image} alt="" width={72} height={72} unoptimized={!canOptimizeRemoteImage(offer.image)} className="h-16 w-16 rounded-lg object-cover" />}
+                  <div className="min-w-0 text-left"><p className="truncate text-sm">{offer.name}</p><strong className="text-[#bf3219]">{offer.title}</strong><p className="text-xs">{offer.detail}</p></div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+        <h2 className="!mb-3 !text-left !text-2xl !font-bold">{selectedCategory === "All" ? "Shop all products" : selectedCategory}</h2>
         <div className="mb-4 rounded-2xl border border-[#E4E7EF] bg-white p-3 sm:mb-5">
           <div className="flex items-center gap-2 sm:hidden">
             <button
@@ -503,7 +468,7 @@ export default function MerchandiseClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-4 xl:grid-cols-5">
           {loadingCatalog &&
             [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={`sk-${i}`} className="overflow-hidden rounded-2xl border border-[#E4E7EF] bg-white">
@@ -565,7 +530,7 @@ export default function MerchandiseClient({
                     </button>
                   </div>
                   <div className="flex flex-1 flex-col px-1 pb-3 pt-2">
-                    <h2 className="line-clamp-2 min-h-9 !text-sm !font-normal !leading-[18px] !tracking-normal !text-[#191919]">
+                    <h2 className="line-clamp-2 min-h-9 !text-left !text-sm !font-normal !leading-[18px] !tracking-normal !text-[#191919]">
                       <Link href={`/merchandise/${item.id}`} className="hover:text-[#191919]">
                         {item.name}
                       </Link>
