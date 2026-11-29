@@ -43,6 +43,7 @@ export default function Footer() {
     { href: "/", label: "Home" },
     { href: "/events", label: "Events" },
     { href: "/forms", label: "Forms" },
+    { href: "/blogs", label: "Blogs & News" },
     { href: "/portfolios", label: "Portfolios" },
     { href: "/jobs", label: "Job Board" },
     { href: "/about", label: "About Us" },

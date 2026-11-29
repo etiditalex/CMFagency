@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { cache } from "react";
-import { isEventUpcoming } from "@/lib/event-status";
+import { eventListDayKey, isEventPast, isEventUpcoming } from "@/lib/event-status";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
@@ -90,3 +90,12 @@ export const getPastEventBySlug = cache(
     return isEventUpcoming(event) ? null : event;
   }
 );
+
+export async function getRecentPastEvents() {
+  if (!supabase) return [];
+  const { data } = await supabase.from("fusion_events")
+    .select("slug,title,event_date,end_date,time,location,description")
+    .lte("event_date", eventListDayKey())
+    .order("event_date", { ascending: false });
+  return (data ?? []).filter(event => event.slug && isEventPast(event)).slice(0, 3);
+}

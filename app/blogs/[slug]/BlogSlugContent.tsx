@@ -13,7 +13,6 @@ import type {
 } from "@/lib/blog-server";
 import BlogBodyWithDoubleClickShare from "@/components/blogs/BlogBodyWithDoubleClickShare";
 import BlogPostSidebar from "@/components/blogs/BlogPostSidebar";
-import BlogCmfaInlineBanner from "@/components/blogs/BlogCmfaInlineBanner";
 import BlogEditorialDesk from "@/components/blogs/BlogEditorialDesk";
 import BlogShareBar from "@/components/blogs/BlogShareBar";
 import { SITE_URL } from "@/lib/site-url";
@@ -118,17 +117,17 @@ export default function BlogSlugContent({
 
   return (
     <div className="pt-28 md:pt-32 min-h-screen bg-gray-50">
-      <div className="container-blog py-10 md:py-12">
+      <div className="container-blog pt-4 pb-10 sm:pt-10 md:py-12">
         <Link
           href="/blogs"
-          className="inline-flex items-center gap-2 text-primary-600 font-semibold hover:text-primary-700 mb-8"
+          className="inline-flex items-center gap-2 text-primary-600 font-semibold hover:text-primary-700 mb-4 sm:mb-8"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Blogs
         </Link>
 
         <div className="flex flex-col gap-10 lg:gap-12 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
-          <main className="min-w-0 bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-8 sm:px-6 md:py-10 lg:px-8">
+          <main className="min-w-0 bg-white rounded-xl border border-gray-100 shadow-sm px-4 py-5 sm:px-6 sm:py-8 md:py-10 lg:px-8">
             <header className="mb-8">
               {post.category && (
                 <span className="inline-block bg-primary-600 text-white px-3 py-1 rounded-full text-sm font-semibold mb-4">
@@ -232,8 +231,15 @@ export default function BlogSlugContent({
                   </ul>
                 </section>
               )}
+              {post.slug === "smart-employee-visitor-management-system-the-future-of-workplace-check-in" && (
+                <Link href="/fusion-xpress/smart-visitor-management" className="font-semibold text-primary-700 underline">Explore the visitor management system</Link>
+              )}
+              {["why-the-changer-fusions-blue-radio-partnership-matters-and-why-you-cannot-miss-the-coast-fashion-modelling-awards-2026", "why-you-should-attend-the-coast-fashion-modelling-awards-2026-on-august-15th"].includes(post.slug) && (
+                <aside className="rounded-lg bg-gray-50 p-4 text-sm">
+                  The 2026 awards took place on 15 August. Explore our <Link href="/portfolios" className="text-primary-700 underline">agency gallery</Link> or our <Link href="/services/events-marketing" className="text-primary-700 underline">event marketing services</Link>.
+                </aside>
+              )}
               <BlogShareBar url={shareUrl} title={post.title} />
-              <BlogCmfaInlineBanner />
               <BlogEditorialDesk />
             </div>
           </main>

@@ -92,7 +92,12 @@ const nextConfig = {
   },
 }
 
-module.exports = nextConfig
+// Keep development runtime chunks separate when switching bundlers.
+module.exports = (phase) => {
+  if (phase !== 'phase-development-server') return nextConfig
+  const bundler = process.argv.includes('--webpack') ? 'webpack' : 'turbopack'
+  return { ...nextConfig, distDir: '.next/local-' + bundler }
+}
 
 
 

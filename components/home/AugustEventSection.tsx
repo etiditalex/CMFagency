@@ -8,7 +8,7 @@ export default function AugustEventSection() {
       className="home-august-event overflow-x-clip bg-white py-8 sm:py-16 md:py-20 lg:py-24"
       aria-labelledby="home-august-event-heading"
     >
-      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10">
+      <div className="mx-auto w-full max-w-6xl px-4 sm:px-8 lg:px-10">
         <div className="grid grid-cols-1 items-start gap-6 sm:gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-x-14 xl:gap-x-16">
           <div className="min-w-0">
             <p className="home-kicker mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.18em] text-[#1a8a3e] sm:mb-5 sm:text-xs">
@@ -24,14 +24,12 @@ export default function AugustEventSection() {
             </h2>
             <div className="mt-6 max-w-xl space-y-4 text-[0.95rem] leading-[1.7] text-neutral-600 sm:mt-7 sm:text-base sm:leading-8">
               <p>
-                Changer Fusions plans and manages events from the first brief to the last guest.
-                Fusion Xpress covers ticketing and voting for shows, launches, awards, and fan
-                programmes, so a ticket sale and a vote sit in the same place.
+                We plan events across Kenya. Fusion Xpress handles tickets and audience voting.{" "}
+                <Link className="font-semibold text-primary-700 underline" href="/blogs/why-the-changer-fusions-blue-radio-partnership-matters-and-why-you-cannot-miss-the-coast-fashion-modelling-awards-2026">Read about our Blue Radio partnership for the 2026 awards.</Link>
               </p>
               <p>
-                The Smart Management System looks after visitors, guests, and employees: pre-registration,
-                gate check-in, digital passes, attendance, and live reports. Planning, ticketing, voting,
-                and day-of management stay on one workflow.
+                Our Smart Management System handles guest registration, check-in and attendance reports.{" "}
+                <Link className="font-semibold text-primary-700 underline" href="/blogs/smart-employee-visitor-management-system-the-future-of-workplace-check-in">See how workplace check-in works.</Link>
               </p>
             </div>
             <Link

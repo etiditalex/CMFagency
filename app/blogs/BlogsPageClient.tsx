@@ -40,7 +40,7 @@ export default function BlogsPageClient({
   return (
     <div className="min-h-0 w-full max-w-[100vw] overflow-x-hidden bg-transparent">
       <BlogNewsletterLazy />
-      <div className="w-full px-2 sm:px-3 md:px-5 lg:px-6 xl:px-8 2xl:px-10 pb-8 sm:pb-10">
+      <div className="w-full px-4 sm:px-3 md:px-5 lg:px-6 xl:px-8 2xl:px-10 pb-8 sm:pb-10">
         <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-8 xl:gap-10">
           <div className="min-w-0 space-y-6 sm:space-y-8">
             {initialSidebarAds.length > 0 && (

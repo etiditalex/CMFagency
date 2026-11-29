@@ -5,9 +5,9 @@ const canonicalBlogs = `${SITE_URL}/blogs`;
 const ogImage =
   "https://res.cloudinary.com/dyfnobo9r/image/upload/v1765955876/WhatsApp_Image_2025-12-17_at_9.31.49_AM_m3hebl.jpg";
 
-const title = "Blogs & News | Marketing Insights Kenya";
+const title = "Blogs & News | Events, Business & Technology in Kenya";
 const description =
-  "Stay updated with the latest insights, trends, and news from marketing, events, and business growth in Kenya. Expert articles from Changer Fusions.";
+  "Agency updates and reporting from Changer Fusions on events, marketing, business, technology and education in Kenya.";
 
 /** Head-only ranking tags. Not rendered in the page body. */
 export const metadata: Metadata = {

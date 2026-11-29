@@ -63,7 +63,6 @@ export default function Navbar() {
   const testimonialsLinks = [
     { href: "/testimonials", label: "Testimonials" },
     { href: "/portfolios", label: "Gallery" },
-    { href: "/blogs", label: "Blogs/News" },
     { href: "/download", label: "Download" },
   ];
 
@@ -222,7 +221,7 @@ export default function Navbar() {
             </Link>
 
           {/* Navigation Links */}
-          <div className="hidden flex-1 items-center justify-center gap-0.5 lg:flex">
+          <div className="hidden flex-1 items-center justify-center gap-0.5 xl:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -382,6 +381,8 @@ export default function Navbar() {
               </AnimatePresence>
             </div>
 
+
+            <Link href="/blogs" className={desktopNavItem}>Blogs &amp; News</Link>
 
             {/* Testimonials Dropdown */}
             <div 
@@ -647,7 +648,7 @@ export default function Navbar() {
           </div>
 
           {/* Mobile: Cart icon + Hamburger */}
-          <div className="lg:hidden flex items-center gap-1">
+          <div className="xl:hidden flex items-center gap-1">
             <Link
               href="/cart"
               className="relative flex h-10 w-10 items-center justify-center rounded-md text-gray-700 transition-colors hover:bg-gray-100 hover:text-primary-700"
@@ -680,7 +681,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="lg:hidden border-t border-gray-200 bg-white"
+            className="xl:hidden border-t border-gray-200 bg-white"
           >
             <div className="container-custom max-h-[calc(100dvh-var(--site-nav-height))] overflow-y-auto overscroll-contain py-4 pb-24 space-y-3">
               {/* Social Media Icons - Mobile */}
@@ -1056,6 +1057,8 @@ export default function Navbar() {
                   <span>Track Application</span>
                 </Link>
                 
+                <Link href="/blogs" onClick={() => setIsOpen(false)} className="block py-2 font-bold text-gray-700 hover:text-primary-600">Blogs &amp; News</Link>
+
                 {/* Testimonials Section in Mobile */}
                 <div className="pt-2">
                   <button

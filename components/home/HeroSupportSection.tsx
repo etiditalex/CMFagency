@@ -132,7 +132,7 @@ export default function HeroSupportSection() {
   );
 }
 
-function UpcomingEventsList() {
+export function UpcomingEventsList() {
   const now = useNowTick();
   const [events, setEvents] = useState<UpcomingEventItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -251,6 +251,7 @@ function UpcomingEventsList() {
             </div>
             <div className="min-w-0">
               <p className="line-clamp-1 text-xs font-semibold text-gray-900">{dateLabel}</p>
+              <p className="font-semibold">{event.title}</p>
               <p className="line-clamp-1 text-xs uppercase tracking-wide text-gray-700">{event.venue}</p>
               <p className="line-clamp-1 text-xs text-gray-600">{event.time}</p>
               <p className="text-sm font-semibold text-secondary-700">

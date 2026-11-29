@@ -48,7 +48,7 @@ const coreValues = [
 
 export default function CoreValues() {
   return (
-    <section className="home-core-values bg-white py-7 sm:py-14 md:py-20" aria-labelledby="home-core-values-heading">
+    <section className="home-core-values bg-white py-8 sm:py-14 md:py-20" aria-labelledby="home-core-values-heading">
       <div className="container-custom">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
