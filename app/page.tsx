@@ -141,7 +141,7 @@ export default async function Home() {
             <div className={styles.featureCopy}><h3>Website design and development</h3><p>Give customers a place to explore your services, enquire or register for an event.</p><Link href="/services/website-development">Explore web design</Link></div>
           </article>
           <article>
-            <div className={styles.featurePhoto}><Image src={photos.careers} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
+            <div className={styles.featurePhoto}><Image src="https://res.cloudinary.com/dyfnobo9r/image/upload/f_jpg/v1795973901/global-communication_1_h8rqte_szzfgc.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
             <div className={styles.featureCopy}><h3>Market research</h3><p>Understand who your campaign needs to reach and which messages matter to that audience.</p><Link href="/services/market-research">Explore market research</Link></div>
           </article>
         </div>
@@ -150,7 +150,7 @@ export default async function Home() {
       <HomeLeadershipSection />
       <HomeSuccessStoriesSection />
       <section className={styles.feed} aria-labelledby="home-blog-heading">
-        <h2 id="home-blog-heading"><Link href="/blogs">Latest from the Changer Fusions blog</Link></h2>
+        <h2 id="home-blog-heading"><Link href="/blogs">News and blogs</Link></h2>
         <div>
           {posts.slice(0, 3).map(post => (
             <article key={post.slug}>

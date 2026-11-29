@@ -85,3 +85,5 @@
   .portrait img { object-position: center top; }
 }
 .page .welcome > p { text-align: center; }
+
+.feed[aria-labelledby="home-blog-heading"] article h3 { font-size: 1rem; font-weight: 400; }

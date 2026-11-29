@@ -113,7 +113,7 @@ export default function BlogsPageClient({
                             <span className="truncate">{post.author || DEFAULT_BLOG_AUTHOR}</span>
                           </span>
                         </div>
-                        <h2 className="text-base sm:text-lg font-bold text-gray-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-3">
+                        <h2 className="text-base font-inter font-normal text-gray-900 mb-2 group-hover:text-primary-600 transition-colors line-clamp-3">
                           <Link href={`/blogs/${post.slug}`}>{post.title}</Link>
                         </h2>
                         <p className="text-gray-600 mb-3 text-sm sm:text-base line-clamp-3">{post.excerpt || ""}</p>

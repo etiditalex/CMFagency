@@ -106,7 +106,7 @@ export default async function BlogSlugPage({ params }: Props) {
     return (
       <div className="pt-20 min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Post not found</h1>
+          <h1 className="text-[clamp(1.35rem,2vw,1.75rem)] font-inter font-normal text-gray-900 mb-4">Post not found</h1>
           <Link
             href="/blogs"
             className="text-primary-600 font-semibold hover:underline inline-flex items-center gap-2"

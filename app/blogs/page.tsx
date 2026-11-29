@@ -14,7 +14,7 @@ export default async function BlogsPage() {
     <div className="pt-28 md:pt-32 min-h-[100dvh] w-full max-w-[100vw] overflow-x-hidden bg-transparent">
       <BlogListingJsonLd posts={posts} />
       <div className="w-full px-4 sm:px-3 md:px-5 lg:px-6 xl:px-8 2xl:px-10 mb-5 sm:mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 md:text-3xl">Blogs &amp; News</h1>
+        <h1 className="text-[clamp(1.35rem,2vw,1.75rem)] font-inter font-normal text-gray-900 md:text-3xl">Blogs &amp; News</h1>
         <p className="mt-2 text-sm text-gray-600">Agency updates and reporting on events, marketing, business, technology and education in Kenya.</p>
       </div>
       <BlogsPageClient

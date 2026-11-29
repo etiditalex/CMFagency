@@ -37,7 +37,7 @@ function RelatedArticlesBlock({ slugs, relatedBySlug }: { slugs: string[]; relat
 
   return (
     <section className="my-10 not-prose font-sans clear-both" aria-label="Related articles">
-      <h2 className="font-bold text-lg md:text-xl text-gray-900">Related Articles</h2>
+      <h2 className="text-lg font-inter font-normal text-gray-900">Related Articles</h2>
       <hr className="mt-2 mb-6 border-gray-200" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
         {resolved.map((p) => (
@@ -134,7 +134,7 @@ export default function BlogSlugContent({
                   {post.category}
                 </span>
               )}
-              <h1 className="text-3xl md:text-4xl xl:text-5xl font-bold text-gray-900 mb-4 leading-tight">
+              <h1 className="text-[clamp(1.35rem,2vw,1.75rem)] font-inter font-normal text-gray-900 mb-4 leading-tight">
                 {post.title}
               </h1>
               <div className="flex flex-wrap items-center gap-4 text-gray-600 text-sm md:text-base">
@@ -208,7 +208,7 @@ export default function BlogSlugContent({
               </BlogBodyWithDoubleClickShare>
               {Array.isArray(post.external_links) && post.external_links.length > 0 && (
                 <section className="mt-10 pt-8 border-t border-gray-200">
-                  <h2 className="font-bold text-xl text-gray-900 mb-4">References &amp; further reading</h2>
+                  <h2 className="text-lg font-inter font-normal text-gray-900 mb-4">References &amp; further reading</h2>
                   <ul className="space-y-2">
                     {post.external_links
                       .filter(
