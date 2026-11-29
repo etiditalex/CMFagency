@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase";
 import BlogPromoCarousel from "@/components/blogs/BlogPromoCarousel";
 import type { BlogSidebarAdRow } from "@/lib/blog-server";
 import { canOptimizeRemoteImage } from "@/lib/image-hosts";
+import banner from "./sale-banner.module.css";
 import KesPrice from "@/app/merchandise/KesPrice";
 import {
   SUPPLIER_DEPARTMENTS,
@@ -376,18 +377,24 @@ export default function MerchandiseClient({
         </div>
 
         {browsing && (
-          <section className="relative isolate mb-0 overflow-hidden bg-black px-4 py-6 text-white shadow-[0_0_0_100vmax_black] [clip-path:inset(0_-100vmax)] md:px-8 md:pr-[38%]">
-            <div aria-hidden="true" className="absolute inset-y-0 right-5 hidden -skew-x-6 items-center text-6xl font-black leading-none text-pink-500 md:flex">CMF<br />FINDS</div>
-            <h2 className="!mb-3 !text-left !text-3xl !font-bold !text-white">{heroOffers.length ? "CMF Shop deals" : "Shop the collection"}</h2>
-            {!heroOffers.length && <a href="#shop-products" className="inline-block bg-white px-4 py-2 text-sm font-semibold text-black">Browse products</a>}
-            <div className="flex gap-2 overflow-x-auto pb-1">
-              {heroOffers.map(offer => (
-                <Link key={offer.key} href={offer.href} className="min-w-36 shrink-0 border-l-4 border-rose-500 bg-white px-4 py-2 text-left">
-                  <strong className="block text-rose-700">{offer.title}</strong>
-                  <span className="text-xs text-gray-800">{offer.detail}</span>
-                </Link>
-              ))}
+          <section className={banner.sale} aria-labelledby="sale-title">
+            <div className={banner.copy}>
+              <p>CMF Shop deals</p>
+              <h2 id="sale-title">{deals.length ? `UP TO ${deals.reduce((max, item) => Math.max(max, discountPercent(item.price, item.originalPrice) ?? 0), 0)}% OFF` : "Shop the collection"}</h2>
+              <div className={banner.offers}>
+                {heroOffers.slice(0, 3).map(offer => (
+                  <Link key={offer.key} href={offer.href} className={banner.ticket}>
+                    <strong>{offer.title}</strong><small>{offer.detail}</small><span>View deal</span>
+                  </Link>
+                ))}
+                {deals[0]?.image && <Link href={`/merchandise/${deals[0].id}`} className={banner.topDeal} aria-label={`Top deal: ${deals[0].name}`}>
+                  <Image src={deals[0].image} alt="" width={72} height={72} unoptimized={!canOptimizeRemoteImage(deals[0].image)} />
+                  <span>Top deal<strong>{formatKes(deals[0].price)}</strong></span>
+                </Link>}
+                {!heroOffers.length && <a href="#shop-products" className={banner.ticket}>Browse products</a>}
+              </div>
             </div>
+            <div className={banner.graphic} aria-hidden="true"><b>CMF</b><strong>DEALS</strong><i>Sale</i></div>
           </section>
         )}
         {browsing && <div className="mb-7 bg-neutral-100 py-2 text-center text-xs">Prices in KSh - M-Pesa and card checkout</div>}

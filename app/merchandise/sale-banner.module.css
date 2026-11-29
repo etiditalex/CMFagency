@@ -1,0 +1,16 @@
+.sale { background:#050505; color:white; box-shadow:0 0 0 100vmax #050505; clip-path:inset(0 -100vmax); padding:clamp(16px,2vw,32px) 0; display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:4%; align-items:center; }
+.copy { min-width:0; }
+.copy p,.copy h2 { text-align:left; color:white; margin:0; font-weight:750; }
+.copy h2 { font-size:clamp(25px,3.1vw,50px); line-height:1.12; margin:.25em 0 .4em; }
+.offers { display:flex; overflow-x:auto; padding-bottom:4px; }
+.ticket,.topDeal { flex:0 0 auto; padding:14px 12px; display:grid; gap:4px; align-content:center; color:#bf1643; text-align:left; }
+.ticket { background:radial-gradient(circle at 100% 100%,transparent 6px,#fff 7px); border-right:1px dashed #e4b6bc; }
+.ticket span,.ticket small { font-size:.76rem; }
+.topDeal { margin-left:8px; background:#c8eafa; display:flex; align-items:center; color:#172b39; }
+.topDeal img { width:58px; height:58px; object-fit:cover; }
+.topDeal strong { display:block; margin-top:5px; }
+.graphic { position:relative; justify-self:center; display:grid; text-align:center; font:950 clamp(40px,5vw,82px)/.85 Arial,sans-serif; letter-spacing:-.07em; transform:rotate(-4deg); padding:.16em .28em; background:linear-gradient(160deg,#fb006c,#ab0053 75%,#ff3694); }
+.graphic b { color:#090607; }
+.graphic strong { color:white; }
+.graphic i { position:absolute; bottom:-.3em; right:-.5em; background:#171119; color:white; font:italic 600 .32em/1.3 Georgia,serif; letter-spacing:0; padding:0 .35em; transform:rotate(18deg); }
+@media(max-width:700px) { .sale { display:block; position:relative; } .graphic { position:absolute; top:12px; right:8px; font-size:24px; } .copy h2 { padding-right:90px; } .ticket { padding:10px; } }
