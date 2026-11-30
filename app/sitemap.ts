@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const routes = [
     { path: "", priority: 1.0, changeFrequency: "daily" as const },
+    { path: "/merchandise", priority: 0.9, changeFrequency: "daily" as const },
     { path: "/about", priority: 0.9, changeFrequency: "monthly" as const },
     { path: "/about/team", priority: 0.92, changeFrequency: "monthly" as const },
     { path: "/services", priority: 0.95, changeFrequency: "weekly" as const },
@@ -172,6 +173,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // fusion_events / is_live may be unavailable
   }
 
-  return [...staticEntries, ...ticketLocationEntries, ...jobEntries, ...blogEntries, ...formEntries, ...liveEventEntries];
+  const products: MetadataRoute.Sitemap = [];
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (url && key) {
+    const db = createClient(url, key, { auth: { persistSession: false } });
+    let lastId = 0;
+    while (true) {
+      const { data } = await db.from("merchandise_items").select("id")
+        .eq("is_active", true).gt("id", lastId).order("id").limit(500);
+      if (!data?.length) break;
+      for (const item of data) products.push({ url: `${baseUrl}/merchandise/${item.id}` });
+      lastId = data[data.length - 1].id;
+      if (data.length < 500) break;
+    }
+  }
+
+  return [...staticEntries, ...products, ...ticketLocationEntries, ...jobEntries, ...blogEntries, ...formEntries, ...liveEventEntries];
 }
 

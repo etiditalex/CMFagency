@@ -47,6 +47,7 @@ export default function ConditionalLayout({
   const isTeamsWorkPortal = pathname?.startsWith("/teams-work/portal");
   const isFxQrGeneratorPage = pathname === "/fusion-xpress/fx-qr-code-generator";
   const isServiceInvoice = Boolean(pathname?.startsWith("/invoice/"));
+  const isShop = pathname === "/merchandise" || pathname?.startsWith("/merchandise/");
   const isFashionNight =
     pathname === "/2025-fashion-night" ||
     pathname === "/2026-fashion-show" ||
@@ -122,9 +123,9 @@ export default function ConditionalLayout({
 
   return (
     <>
-      {isFashionNight || pathname === "/merchandise" || pathname?.startsWith("/merchandise/") ? null : <Navbar />}
+      {isFashionNight || isShop ? null : <Navbar />}
       <main className="site-editorial min-h-screen overflow-x-clip">{children}</main>
-      {isFashionNight ? null : <Footer />}
+      {isFashionNight || isShop ? null : <Footer />}
       <SiteViewTracker />
       <CookieBanner />
       <ScrollToTopButton />

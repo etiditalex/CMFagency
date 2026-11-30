@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { MERCHANDISE_SHIPPING } from "@/lib/dropship/shipping";
 import Link from "next/link";
 import Image from "next/image";
 import { Check, ChevronRight, ShieldCheck, ShoppingCart, Star, Truck, X } from "lucide-react";
@@ -125,6 +126,22 @@ export default function MerchandiseProductClient({ product }: { product: Product
               {off ? <span className="text-sm font-normal text-[#F00633]">-{off}%</span> : null}
             </div>
             {product.description ? <p className="mt-4 text-sm leading-relaxed text-[#6B6B7A]">{product.description}</p> : null}
+            <ul className="mt-6 space-y-3 border-t border-[#E4E7EF] pt-5 text-sm text-[#151321]">
+              <li className="flex gap-2">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
+                <span>
+                  {product.source === "aliexpress"
+                    ? "We place this order with the supplier after you pay. Estimated delivery to Kenya is usually 7–20 days."
+                    : "This item ships from our own stock to addresses in Kenya."}
+                </span>
+              </li>
+              <li className="flex gap-2">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
+                <span>Pay with M-Pesa or card. The charge is in Kenya shillings on this site.</span>
+              </li>
+              <li>Shipping charged at CMF checkout: KSh {MERCHANDISE_SHIPPING.toLocaleString("en-KE")}.</li>
+              <li><Link href="/contact" className="underline">Ask CMF about delivery, import charges or returns before ordering</Link></li>
+            </ul>
 
             <div className="mt-6 space-y-4">
               {product.sizes.length > 0 ? (
@@ -218,20 +235,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
               {!product.inStock ? <p className="text-sm font-semibold text-amber-700">Out of stock</p> : null}
             </div>
 
-            <ul className="mt-6 space-y-3 border-t border-[#E4E7EF] pt-5 text-sm text-[#151321]">
-              <li className="flex gap-2">
-                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
-                <span>
-                  {product.source === "aliexpress"
-                    ? "We place this order with the supplier after you pay. Delivery to Kenya is usually 7–20 days."
-                    : "This item ships from our own stock to addresses in Kenya."}
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
-                <span>Pay with M-Pesa or card. The charge is in Kenya shillings on this site.</span>
-              </li>
-            </ul>
+
           </div>
         </div>
       </div>

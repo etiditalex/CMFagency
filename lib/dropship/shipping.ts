@@ -1,0 +1,1 @@
+export const MERCHANDISE_SHIPPING = 0;

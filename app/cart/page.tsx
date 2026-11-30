@@ -14,8 +14,7 @@ import {
   PaymentClientError,
 } from "@/lib/payment-user-message";
 
-/** Merchandise cart: no shipping charge for now (was 500 KES). */
-const MERCHANDISE_SHIPPING = 0;
+import { MERCHANDISE_SHIPPING } from "@/lib/dropship/shipping";
 
 export default function CartPage() {
   const searchParams = useSearchParams();

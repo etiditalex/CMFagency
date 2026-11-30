@@ -1,8 +1,10 @@
+import { cache } from "react";
+import { SITE_URL } from "@/lib/site-url";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import MerchandiseProductClient from "./MerchandiseProductClient";
-import { loadProductById } from "@/lib/dropship/catalog";
+import { formatKes, loadProductById } from "@/lib/dropship/catalog";
 
 export const revalidate = 300;
 
@@ -12,7 +14,7 @@ function asNumberId(raw: string | undefined): number | null {
   return n;
 }
 
-async function fetchProductById(id: number) {
+const fetchProductById = cache(async (id: number) => {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!supabaseUrl || !supabaseAnonKey) return null;
@@ -23,7 +25,7 @@ async function fetchProductById(id: number) {
   } catch {
     return null;
   }
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id: idRaw } = await params;
@@ -33,14 +35,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const product = await fetchProductById(id);
   if (!product) return { title: "Merchandise item | Changer Fusions" };
 
-  const url = `https://cmfagency.co.ke/merchandise/${product.id}`;
-  const title = `${product.name} | Changer Fusions Merchandise`;
-  const description =
-    product.description?.trim() ||
-    `Shop ${product.name} from Changer Fusions merchandise in Kenya. View price, options, and order online.`;
+  const url = `${SITE_URL}/merchandise/${product.id}`;
+  const title = `${product.name} in Kenya | CMF Shop`;
+  const description = `${product.name} - ${formatKes(product.price)} - ${product.inStock ? "In stock" : "Out of stock"}. ${product.description.trim() || "View product details and delivery options for Kenya."}`.slice(0, 160);
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical: url },
     openGraph: {
@@ -69,19 +69,21 @@ export default async function MerchandiseProductPage({ params }: { params: Promi
     image: product.image ? [product.image] : undefined,
     description: product.description || undefined,
     category: product.category || undefined,
-    brand: { "@type": "Brand", name: "Changer Fusions" },
+    sku: String(product.id),
+    url: `${SITE_URL}/merchandise/${product.id}`,
     offers: {
       "@type": "Offer",
+      seller: { "@type": "Organization", name: "Changer Fusions" },
       priceCurrency: "KES",
       price: product.price,
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `https://cmfagency.co.ke/merchandise/${product.id}`,
+      url: `${SITE_URL}/merchandise/${product.id}`,
     },
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd).replace(/</g, "\\u003c") }} />
       <MerchandiseProductClient product={product} />
     </>
   );
