@@ -326,7 +326,7 @@ export default function MerchandiseClient({
               <button
                 type="submit"
                 disabled={pulling}
-                className="absolute right-1.5 top-1/2 min-h-10 -translate-y-1/2 rounded-full bg-[#1148C0] px-3.5 text-xs font-bold text-white hover:bg-[#0D3A99] disabled:opacity-60 md:px-4"
+                className="absolute right-1.5 top-1/2 min-h-10 -translate-y-1/2 rounded-full bg-neutral-800 px-3 text-xs font-bold text-white hover:bg-black disabled:opacity-60 md:px-3"
               >
                 {pulling ? "Searching…" : "Search"}
               </button>
