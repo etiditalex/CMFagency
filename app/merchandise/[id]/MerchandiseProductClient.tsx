@@ -38,7 +38,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
   }, [lightboxOpen]);
 
   return (
-    <div className="min-h-screen bg-[#F6F7FB]" style={{ paddingTop: "var(--site-nav-height)" }}>
+    <div className="min-h-screen bg-[#F6F7FB]">
       <div className="container-custom py-6 md:py-10">
         <nav className="mb-5 flex flex-wrap items-center gap-1 text-xs font-semibold text-[#6B6B7A]">
           <Link href="/merchandise" className="hover:text-[#1148C0]">

@@ -129,24 +129,27 @@ export default async function Home() {
           <div className={styles.featureCopy}><h2>{feature.title}</h2><p>{feature.text}</p><Link href={feature.href}>{feature.action}</Link></div>
         </article>)}
       </section>
-      <section className={styles.features} aria-labelledby="creative-services-heading">
+      <section className={styles.brandBand} aria-labelledby="band-heading">
+        <h2 id="band-heading"><Link href="/fusion-xpress">Fusion Xpress</Link></h2>
+        <p>Ticketing and audience voting by Changer Fusions</p>
+      </section>
+      <section className={styles.feed} aria-labelledby="creative-services-heading">
         <h2 id="creative-services-heading">Brand, web and research services</h2>
         <div>
           <article>
-            <div className={styles.featurePhoto}><Image src={photos.marketing} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
-            <div className={styles.featureCopy}><h3>Branding and creative design</h3><p>Give your brand a consistent identity across campaign artwork, social posts and event materials.</p><Link href="/services/branding">Explore branding</Link></div>
+            <div className={styles.storyPhoto}><Image src={photos.marketing} alt="" fill sizes="(max-width: 700px) 100vw, 33vw" /></div>
+            <div className={styles.cardCopy}><h3>Branding and creative design</h3><p>Give your brand a consistent identity across campaign artwork, social posts and event materials.</p><Link href="/services/branding">Explore branding</Link></div>
           </article>
           <article>
-            <div className={styles.featurePhoto}><Image src={"https://res.cloudinary.com/dyfnobo9r/image/upload/v1778223309/website_development_yk0lia.jpg"} alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
-            <div className={styles.featureCopy}><h3>Website design and development</h3><p>Give customers a place to explore your services, enquire or register for an event.</p><Link href="/services/website-development">Explore web design</Link></div>
+            <div className={styles.storyPhoto}><Image src={"https://res.cloudinary.com/dyfnobo9r/image/upload/v1778223309/website_development_yk0lia.jpg"} alt="" fill sizes="(max-width: 700px) 100vw, 33vw" /></div>
+            <div className={styles.cardCopy}><h3>Website design and development</h3><p>Give customers a place to explore your services, enquire or register for an event.</p><Link href="/services/website-development">Explore web design</Link></div>
           </article>
           <article>
-            <div className={styles.featurePhoto}><Image src="https://res.cloudinary.com/dyfnobo9r/image/upload/f_jpg/v1795973901/global-communication_1_h8rqte_szzfgc.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" /></div>
-            <div className={styles.featureCopy}><h3>Market research</h3><p>Understand who your campaign needs to reach and which messages matter to that audience.</p><Link href="/services/market-research">Explore market research</Link></div>
+            <div className={styles.storyPhoto}><Image src="https://res.cloudinary.com/dyfnobo9r/image/upload/f_jpg/v1795973901/global-communication_1_h8rqte_szzfgc.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 33vw" /></div>
+            <div className={styles.cardCopy}><h3>Market research</h3><p>Understand who your campaign needs to reach and which messages matter to that audience.</p><Link href="/services/market-research">Explore market research</Link></div>
           </article>
         </div>
       </section>
-      <HomeDeferredGallery />
       <HomeLeadershipSection />
       <HomeSuccessStoriesSection />
       <section className={styles.feed} aria-labelledby="home-blog-heading">
@@ -168,6 +171,7 @@ export default async function Home() {
         <Link href="/blogs" className="mt-5 inline-block underline">Browse all blog posts</Link>
       </section>
       <section className={styles.feed}><h2><Link href="/events/calendar">What&rsquo;s on at Changer Fusions</Link></h2><p className={styles.sectionIntro}>Find the date and venue for your next outing. Open an event for ticket or registration details.</p><UpcomingEventsList /></section>
+      <HomeDeferredGallery />
       <HomeDeferredPartnersCTA />
     </div>
   );

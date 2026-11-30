@@ -25,7 +25,7 @@
 .features { max-width: 84rem; margin: clamp(2rem,5vw,5rem) auto; padding: 0 2.7%; }
 .features article { display: grid; grid-template-columns: 1fr 1fr; background: white; margin-block: clamp(2rem,7vw,7rem); }
 .featurePhoto { position: relative; min-height: clamp(18rem,34vw,32rem); }
-.features article:nth-child(even) .featurePhoto { order: 2; }
+.features article:nth-of-type(even) .featurePhoto { order: 2; }
 .featureCopy { text-align: center; align-self: center; padding: clamp(1.5rem,5vw,5rem); }
 .featureCopy a { display: inline-block; margin-top: .75rem; padding: .8rem 1.15rem; border: 1px solid #947b40; color: #715b26; text-transform: uppercase; letter-spacing: .08em; font-size: .83rem; }
 .directory,.feed { max-width: 76rem; padding: 2rem 1rem; margin: auto; }
@@ -73,7 +73,7 @@
   .welcome, .feed { padding: 2rem var(--gutter); }
   .features { padding-inline: var(--gutter); }
   .features article { margin-block: 1.75rem; }
-  .features article:nth-child(even) .featurePhoto { order: 0; }
+  .features article:nth-of-type(even) .featurePhoto { order: 0; }
   .featurePhoto { min-height: 0; aspect-ratio: 1.65; }
   .featureCopy { padding: 1.25rem 0 0; min-width: 0; }
   .featureCopy p { text-align: start; margin-block: .75rem; }
@@ -87,3 +87,26 @@
 .page .welcome > p { text-align: center; }
 
 .feed[aria-labelledby="home-blog-heading"] article h3 { font-size: 1rem; font-weight: 400; }
+
+.brandBand {
+  background: #063520;
+  color: white;
+  padding: clamp(2rem, 5vw, 4.5rem) 1rem;
+  text-align: center;
+}
+.page .brandBand h2 {
+  color: inherit;
+  font: 500 clamp(1.8rem, 4vw, 3.5rem)/1.1 var(--font-inter), sans-serif;
+}
+.brandBand p { margin-top: .75rem; text-align: center; color: inherit; }
+.cardCopy a { display: inline-block; padding-block: .75rem; color: #715b26; text-decoration: underline; }
+.feed .cardCopy p { display: block; overflow: visible; }
+@media (min-width: 701px) {
+  .page > .destinations:nth-of-type(2) {
+    width: min(94.6%, 80rem);
+    margin-inline: auto;
+    gap: 1rem;
+  }
+  .features article { align-items: start; }
+  .featureCopy { align-self: center; }
+}
