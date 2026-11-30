@@ -300,7 +300,7 @@ export default function MerchandiseClient({
     (priceBand !== "all" ? 1 : 0) + (inStockOnly ? 1 : 0) + (saleOnly ? 1 : 0) + (savedOnly ? 1 : 0);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white pb-[max(1.5rem,env(safe-area-inset-bottom))]" style={{ paddingTop: "var(--site-nav-height)" }}>
+    <div className="min-h-screen overflow-x-hidden bg-white pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="border-b bg-white text-[#191919]">
         <div className="container-custom grid grid-cols-[1fr_auto] items-center gap-3 py-4 md:flex md:gap-6">
           <h1 className="!m-0 !text-left !text-2xl !font-bold !text-black">CMF Shop</h1>

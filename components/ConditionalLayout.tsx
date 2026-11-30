@@ -122,7 +122,7 @@ export default function ConditionalLayout({
 
   return (
     <>
-      {isFashionNight ? null : <Navbar />}
+      {isFashionNight || pathname === "/merchandise" ? null : <Navbar />}
       <main className="site-editorial min-h-screen overflow-x-clip">{children}</main>
       {isFashionNight ? null : <Footer />}
       <SiteViewTracker />
