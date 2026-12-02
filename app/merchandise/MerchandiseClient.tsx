@@ -421,26 +421,28 @@ export default function MerchandiseClient({
               <div className="flex flex-col justify-end px-3 py-4 sm:px-5 sm:pb-5">
                 <p className="!m-0 !text-left !text-[18px] !font-bold !leading-6 !text-white sm:!text-[20px]">Sale on now</p>
                 <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                  {(heroTickets.length ? heroTickets : ["fashion", "phone", "electronics"].map((slug) => shopDepartmentBySlug(slug)).filter(Boolean)).map((entry) => {
-                    const product = "price" in entry ? entry : null;
-                    const department = product ? null : entry;
-                    const href = product ? `/merchandise/${product.id}` : shopDepartmentPath(department!);
-                    const savedAmount = product && product.originalPrice != null && product.originalPrice > product.price ? product.originalPrice - product.price : null;
-                    const headline = product
-                      ? savedAmount != null
-                        ? `${priceLabel(savedAmount)} OFF`
-                        : priceLabel(product.price)
-                      : department!.title.replace(" in Kenya", "");
-                    const detail = product ? `from ${priceLabel(product.price)}` : "Shop this department";
-                    const foot = product ? product.category || "CMF Shop" : "Kenya shillings";
-                    return (
-                      <Link key={href} href={href} className="w-[132px] shrink-0 rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
-                        <strong className="block text-[14px] font-bold leading-5 text-[#FF2751]">{headline}</strong>
-                        <span className="mt-0.5 block text-[11px] leading-4 text-[#FF7D97]">{detail}</span>
-                        <span className="mt-2 block truncate text-[12px] font-bold text-[#FF2751]">{foot}</span>
-                      </Link>
-                    );
-                  })}
+                  {heroTickets.length
+                    ? heroTickets.map((item) => {
+                        const savedAmount = item.originalPrice != null && item.originalPrice > item.price ? item.originalPrice - item.price : null;
+                        return (
+                          <Link key={item.id} href={`/merchandise/${item.id}`} className="w-[132px] shrink-0 rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
+                            <strong className="block text-[14px] font-bold leading-5 text-[#FF2751]">{savedAmount != null ? `${priceLabel(savedAmount)} OFF` : priceLabel(item.price)}</strong>
+                            <span className="mt-0.5 block text-[11px] leading-4 text-[#FF7D97]">from {priceLabel(item.price)}</span>
+                            <span className="mt-2 block truncate text-[12px] font-bold text-[#FF2751]">{item.category || "CMF Shop"}</span>
+                          </Link>
+                        );
+                      })
+                    : ["fashion", "phone", "electronics"].map((slug) => {
+                        const department = shopDepartmentBySlug(slug);
+                        if (!department) return null;
+                        return (
+                          <Link key={department.slug} href={shopDepartmentPath(department)} className="w-[132px] shrink-0 rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
+                            <strong className="block text-[14px] font-bold leading-5 text-[#FF2751]">{department.title.replace(" in Kenya", "")}</strong>
+                            <span className="mt-0.5 block text-[11px] leading-4 text-[#FF7D97]">Shop this department</span>
+                            <span className="mt-2 block truncate text-[12px] font-bold text-[#FF2751]">Kenya shillings</span>
+                          </Link>
+                        );
+                      })}
                 </div>
               </div>
               <div className="grid min-h-[180px] grid-cols-2">
