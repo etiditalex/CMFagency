@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 import MerchandiseProductClient from "./MerchandiseProductClient";
 import { formatKes, loadProductById } from "@/lib/dropship/catalog";
+import { shopDepartmentByCategory, shopDepartmentUrl } from "@/lib/dropship/shop-search";
 
 export const revalidate = 300;
 
@@ -35,9 +36,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const product = await fetchProductById(id);
   if (!product) return { title: "Merchandise item | Changer Fusions" };
 
+  const department = shopDepartmentByCategory(product.category);
   const url = `${SITE_URL}/merchandise/${product.id}`;
   const title = `${product.name} in Kenya | CMF Shop`;
-  const description = `${product.name} - ${formatKes(product.price)} - ${product.inStock ? "In stock" : "Out of stock"}. ${product.description.trim() || "View product details and delivery options for Kenya."}`.slice(0, 160);
+  const description = `${product.name} in Kenya${department ? `. ${department.title}` : ""}. ${formatKes(product.price)}. ${product.inStock ? "In stock" : "Out of stock"}. ${product.description.trim() || "View product details and delivery options for Kenya."}`.slice(0, 160);
 
   return {
     title: { absolute: title },
@@ -62,23 +64,43 @@ export default async function MerchandiseProductPage({ params }: { params: Promi
   const product = await fetchProductById(id);
   if (!product) notFound();
 
+  const department = shopDepartmentByCategory(product.category);
   const productJsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    image: product.image ? [product.image] : undefined,
-    description: product.description || undefined,
-    category: product.category || undefined,
-    sku: String(product.id),
-    url: `${SITE_URL}/merchandise/${product.id}`,
-    offers: {
-      "@type": "Offer",
-      seller: { "@type": "Organization", name: "Changer Fusions" },
-      priceCurrency: "KES",
-      price: product.price,
-      availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${SITE_URL}/merchandise/${product.id}`,
-    },
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Shop", item: `${SITE_URL}/merchandise` },
+          ...(department
+            ? [{ "@type": "ListItem", position: 2, name: department.title, item: shopDepartmentUrl(department) }]
+            : []),
+          {
+            "@type": "ListItem",
+            position: department ? 3 : 2,
+            name: product.name,
+            item: `${SITE_URL}/merchandise/${product.id}`,
+          },
+        ],
+      },
+      {
+        "@type": "Product",
+        name: product.name,
+        image: product.image ? [product.image] : undefined,
+        description: product.description || undefined,
+        category: department?.title || product.category || undefined,
+        sku: String(product.id),
+        url: `${SITE_URL}/merchandise/${product.id}`,
+        offers: {
+          "@type": "Offer",
+          seller: { "@type": "Organization", name: "Changer Fusions" },
+          priceCurrency: "KES",
+          price: product.price,
+          availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          url: `${SITE_URL}/merchandise/${product.id}`,
+        },
+      },
+    ],
   };
 
   return (

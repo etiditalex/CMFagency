@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useCart } from "@/contexts/CartContext";
 import { canOptimizeRemoteImage } from "@/lib/image-hosts";
 import { discountPercent, type MerchItem } from "@/lib/dropship/catalog";
+import { shopDepartmentByCategory, shopDepartmentPath } from "@/lib/dropship/shop-search";
 import KesPrice from "@/app/merchandise/KesPrice";
 
 export type ProductDetail = MerchItem;
@@ -28,6 +29,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
   const alreadyInCart = cart.some((item) => item.key === key);
   const off = discountPercent(product.price, product.originalPrice);
   const optionsReady = (product.sizes.length === 0 || Boolean(variant.size)) && (product.colors.length === 0 || Boolean(variant.color));
+  const department = shopDepartmentByCategory(product.category);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -46,7 +48,13 @@ export default function MerchandiseProductClient({ product }: { product: Product
             Shop
           </Link>
           <ChevronRight className="h-3.5 w-3.5" />
-          <span>{product.category || "Product"}</span>
+          {department ? (
+            <Link href={shopDepartmentPath(department)} className="hover:text-[#1148C0]">
+              {product.category}
+            </Link>
+          ) : (
+            <span>{product.category || "Product"}</span>
+          )}
           <ChevronRight className="h-3.5 w-3.5" />
           <span className="line-clamp-1 text-[#151321]">{product.name}</span>
         </nav>

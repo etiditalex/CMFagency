@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import MerchandiseClient from "./MerchandiseClient";
+import ShopDepartmentIndex from "@/components/merchandise/ShopDepartmentIndex";
+import ShopDropshipGuide from "@/components/merchandise/ShopDropshipGuide";
 import { loadActiveMerchandise, type MerchItem } from "@/lib/dropship/catalog";
+import { SHOP_DEPARTMENTS, shopDepartmentUrl } from "@/lib/dropship/shop-search";
 import { getApprovedBlogSidebarAds } from "@/lib/blog-server";
+import { SITE_URL } from "@/lib/site-url";
 
 export const revalidate = 300;
 
+const SHOP_DESCRIPTION =
+  "Shop fashion, phones, electronics, computers, beauty, shoes, bags, and watches in Kenya. Prices in Kenya shillings. Pay with M-Pesa or card on Changer Fusions.";
+
 export const metadata: Metadata = {
-  title: "Shop | Changer Fusions",
-  description:
-    "Shop Changer Fusions in Kenya. Browse products and supplier finds, pay in Kenya shillings with M-Pesa or card, and check out on this site.",
-  alternates: { canonical: "https://cmfagency.co.ke/merchandise" },
+  title: { absolute: "Shop | Changer Fusions" },
+  description: SHOP_DESCRIPTION,
+  alternates: { canonical: `${SITE_URL}/merchandise` },
   openGraph: {
     title: "Changer Fusions Shop",
-    description: "Browse products and supplier finds. Prices in Kenya shillings. Checkout stays on this site.",
-    url: "https://cmfagency.co.ke/merchandise",
+    description: SHOP_DESCRIPTION,
+    url: `${SITE_URL}/merchandise`,
     siteName: "Changer Fusions",
     type: "website",
   },
@@ -37,21 +43,44 @@ export default async function MerchandisePage() {
   const [items, promoAds] = await Promise.all([fetchMerchandiseForSeo(), getApprovedBlogSidebarAds()]);
   const itemListJsonLd = {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: "Changer Fusions Shop",
-    itemListElement: items.slice(0, 50).map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      image: item.image,
-      url: `https://cmfagency.co.ke/merchandise/${item.id}`,
-    })),
+    "@graph": [
+      {
+        "@type": "WebSite",
+        name: "Changer Fusions Shop",
+        url: `${SITE_URL}/merchandise`,
+        description: SHOP_DESCRIPTION,
+      },
+      {
+        "@type": "ItemList",
+        name: "Shop departments",
+        itemListElement: SHOP_DEPARTMENTS.map((department, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: department.title,
+          description: department.description,
+          url: shopDepartmentUrl(department),
+        })),
+      },
+      {
+        "@type": "ItemList",
+        name: "Changer Fusions Shop",
+        itemListElement: items.slice(0, 50).map((item, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: item.name,
+          image: item.image,
+          url: `${SITE_URL}/merchandise/${item.id}`,
+        })),
+      },
+    ],
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c") }} />
       <MerchandiseClient initialMerchandise={items} promoAds={promoAds} />
+      <ShopDropshipGuide />
+      <ShopDepartmentIndex />
     </>
   );
 }

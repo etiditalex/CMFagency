@@ -5,6 +5,7 @@ import { getPublishedFormsForSitemap } from "@/lib/forms-server";
 import { CFMA_TICKET_LOCATIONS } from "@/lib/cfma-ticket-locations";
 import { getPublishedJobListings } from "@/lib/job-board-listings";
 import { SITE_URL } from "@/lib/site-url";
+import { SHOP_DEPARTMENTS, shopDepartmentPath } from "@/lib/dropship/shop-search";
 
 /** Do not run multi-query Supabase work during `next build` (Vercel 60s prerender limit). */
 export const dynamic = "force-dynamic";
@@ -63,6 +64,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: now,
     changeFrequency: route.changeFrequency,
     priority: route.priority,
+  }));
+
+  const departmentEntries: MetadataRoute.Sitemap = SHOP_DEPARTMENTS.map((department) => ({
+    url: `${baseUrl}${shopDepartmentPath(department)}`,
+    lastModified: now,
+    changeFrequency: "daily" as const,
+    priority: 0.88,
   }));
 
   const ticketLocationEntries: MetadataRoute.Sitemap = CFMA_TICKET_LOCATIONS.map((loc) => ({
@@ -189,6 +197,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  return [...staticEntries, ...products, ...ticketLocationEntries, ...jobEntries, ...blogEntries, ...formEntries, ...liveEventEntries];
+  return [...staticEntries, ...departmentEntries, ...products, ...ticketLocationEntries, ...jobEntries, ...blogEntries, ...formEntries, ...liveEventEntries];
 }
 

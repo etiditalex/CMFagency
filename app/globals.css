@@ -1724,6 +1724,15 @@
     text-align: center !important;
   }
 
+  .shop-footer h2,
+  .shop-footer h3,
+  .shop-footer p,
+  .shop-footer a,
+  .shop-footer span,
+  .shop-footer li {
+    text-align: left !important;
+  }
+
   footer p {
     text-align: left !important;
     hyphens: none;
@@ -2268,5 +2277,223 @@
   100% {
     opacity: 0;
   }
+}
+
+.shop-footer h2,
+.shop-footer h3,
+.shop-footer p,
+.shop-footer a,
+.shop-footer span,
+.shop-footer li {
+  text-align: left !important;
+  hyphens: none;
+}
+
+.shop-footer h2 {
+  margin: 0 !important;
+  font-size: 1.25rem !important;
+  line-height: 1.3 !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.02em;
+  text-transform: none !important;
+  color: #151321 !important;
+}
+
+.shop-footer > div > p {
+  margin: 0.5rem 0 0;
+  max-width: 42rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #6b6b7a;
+}
+
+.shop-footer-departments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.shop-footer-departments a {
+  color: #151321;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #e4e7ef;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.shop-footer-departments a:hover {
+  color: #1148c0;
+  border-color: #1148c0;
+}
+
+.shop-footer-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.75rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid #e4e7ef;
+}
+
+@media (min-width: 768px) {
+  .shop-footer-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.shop-footer-columns h3 {
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #6b6b7a !important;
+}
+
+.shop-footer-columns ul {
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-footer-columns li + li {
+  margin-top: 0.65rem;
+}
+
+.shop-footer-columns a,
+.shop-footer-columns span {
+  display: block;
+  font-size: 0.9375rem !important;
+  font-weight: 500;
+  line-height: 1.35 !important;
+  color: #151321 !important;
+  text-decoration: none !important;
+}
+
+.shop-footer-columns a:hover {
+  color: #1148c0;
+}
+
+.shop-footer-base {
+  margin-top: 2rem;
+  background: #f6f7fb;
+}
+
+.shop-footer-base nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.shop-footer-base a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #6b6b7a;
+  text-decoration: none;
+}
+
+.shop-footer-base a:hover {
+  color: #1148c0;
+}
+
+.shop-guide {
+  width: 100%;
+  padding: 1.5rem 0.75rem 2.5rem;
+  background: #f6f7fb;
+}
+
+.shop-guide-card {
+  width: min(100%, 96rem);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 1.75rem;
+  border: 1px solid #e4e7ef;
+  border-radius: 12px;
+  background: #fff;
+}
+
+@media (min-width: 768px) {
+  .shop-guide {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+
+  .shop-guide-card {
+    padding: 2rem 2.25rem 2.25rem;
+  }
+}
+
+.shop-guide h2,
+.shop-guide h3,
+.shop-guide p,
+.shop-guide li,
+.shop-guide a,
+.shop-guide strong {
+  text-align: left !important;
+  hyphens: none;
+}
+
+.shop-guide h2 {
+  margin: 0 0 1rem !important;
+  font-size: 1.35rem !important;
+  line-height: 1.3 !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  text-transform: none !important;
+  color: #151321 !important;
+}
+
+.shop-guide h3 {
+  margin: 1.35rem 0 0.4rem !important;
+  font-size: 1.05rem !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: #151321 !important;
+}
+
+.shop-guide p,
+.shop-guide li {
+  margin: 0;
+  max-width: none;
+  font-size: 0.95rem !important;
+  line-height: 1.65 !important;
+  color: #3a3a44 !important;
+}
+
+.shop-guide p + p,
+.shop-guide li + li {
+  margin-top: 0.85rem;
+}
+
+.shop-guide ol {
+  margin: 0.35rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-guide li p + p {
+  margin-top: 0.2rem;
+}
+
+.shop-guide a {
+  color: #1148c0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.shop-guide strong {
+  font-weight: 700;
+  color: #151321;
 }
 
