@@ -16,6 +16,7 @@ import {
   loadActiveMerchandise,
   type MerchItem,
 } from "@/lib/dropship/catalog";
+import { shopDepartmentBySlug, shopDepartmentPath } from "@/lib/dropship/shop-search";
 
 export type { MerchItem };
 
@@ -36,6 +37,33 @@ function needsOptions(item: MerchItem): boolean {
 
 function priceLabel(amount: number): string {
   return `KSh ${Math.round(amount).toLocaleString("en-KE")}`;
+}
+
+function DealLane({ title, pill, pillClass, items }: { title: string; pill: string; pillClass: string; items: MerchItem[] }) {
+  if (!items.length) return null;
+  return (
+    <div className="bg-white px-3 py-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <h3 className="!m-0 !text-left !text-[20px] !font-bold !leading-7 !tracking-normal !text-[#222]">{title}</h3>
+        <span className={`rounded-full px-2.5 py-1 text-[13px] font-medium text-[#222] ${pillClass}`}>{pill}</span>
+      </div>
+      <div className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {items.map((item) => {
+          const off = discountPercent(item.price, item.originalPrice);
+          return (
+            <Link key={`${title}-${item.id}`} href={`/merchandise/${item.id}`} className="w-[148px] shrink-0">
+              <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
+                <ProductPhoto src={item.image} alt={item.name} sizes="148px" />
+                {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-bold leading-4 text-white">-{off}%</span> : null}
+              </span>
+              <span className="mt-1 line-clamp-2 block min-h-8 text-left text-[12px] leading-4 text-[#222]">{item.name}</span>
+              <strong className="mt-1 block text-left text-[15px] font-bold leading-5 text-[#FF4747]">{priceLabel(item.price)}</strong>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function ProductPhoto({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
@@ -210,9 +238,14 @@ export default function MerchandiseClient({
 
   const browsing = selectedCategory === "All" && !searchQuery.trim() && !savedOnly && !saleOnly && !inStockOnly && priceBand === "all" && sort === "featured";
   const featured = merchandise.filter(item => item.image && item.inStock);
-  const deals = featured.filter(item => discountPercent(item.price, item.originalPrice));
-  const dealRow = (deals.length ? deals : featured).slice(0, 10);
-  const mosaic = featured.slice(0, 9);
+  const deals = [...featured]
+    .filter(item => discountPercent(item.price, item.originalPrice))
+    .sort((a, b) => (discountPercent(b.price, b.originalPrice) ?? 0) - (discountPercent(a.price, a.originalPrice) ?? 0));
+  const bundleRow = [...featured].sort((a, b) => a.price - b.price).slice(0, 8);
+  const superRow = (deals.length ? deals : featured).slice(0, 8);
+  const heroTickets = superRow.slice(0, 3);
+  const heroTiles = [superRow[0], featured.find((item) => item.id !== superRow[0]?.id) ?? featured[1]].filter(Boolean) as MerchItem[];
+  const maxOff = deals.reduce((max, item) => Math.max(max, discountPercent(item.price, item.originalPrice) ?? 0), 0);
   const categories = useMemo(() => {
     const names = new Set<string>(SUPPLIER_DEPARTMENTS.map((item) => item.id));
     for (const item of merchandise) {
@@ -377,45 +410,66 @@ export default function MerchandiseClient({
           })}
         </nav>
 
-        {browsing && dealRow.length > 0 ? (
-          <section className="mb-3 bg-white px-3 py-3" aria-labelledby="deals-title">
-            <h2 id="deals-title" className="!mb-3 !text-left !text-[18px] !font-bold !leading-6 !tracking-normal !text-[#222]">Today&apos;s deals</h2>
-            <div className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {dealRow.map((item) => {
-                const off = discountPercent(item.price, item.originalPrice);
-                return (
-                  <Link key={item.id} href={`/merchandise/${item.id}`} className="w-[132px] shrink-0">
-                    <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
-                      <ProductPhoto src={item.image} alt={item.name} sizes="132px" />
-                      {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-bold leading-4 text-white">-{off}%</span> : null}
-                    </span>
-                    <strong className="mt-1 block text-left text-[15px] font-bold leading-5 text-[#FF4747]">{priceLabel(item.price)}</strong>
-                  </Link>
-                );
-              })}
+        {browsing ? (
+          <section className="relative mb-3 min-h-[240px] overflow-hidden bg-[#2A0858]" aria-label="Shop sale">
+            <div className="pointer-events-none absolute -left-6 top-0 h-full w-[46%] bg-[radial-gradient(circle_at_30%_40%,#ff4fd8_0%,#7a15d6_38%,transparent_70%)]" />
+            <div className="pointer-events-none absolute left-[8%] top-6 hidden select-none sm:block">
+              <p className="!m-0 !text-left !text-[42px] !font-black !leading-none !tracking-tight !text-white">CMF</p>
+              <p className="!m-0 !text-left !text-[42px] !font-black !leading-none !tracking-tight !text-[#FF4FD8]">SALE</p>
+            </div>
+            <div className="relative grid min-h-[240px] lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
+              <div className="flex flex-col justify-end px-3 py-4 sm:px-5 sm:pb-5">
+                <p className="!m-0 !text-left !text-[18px] !font-bold !leading-6 !text-white sm:!text-[20px]">Sale on now</p>
+                <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                  {(heroTickets.length ? heroTickets : ["fashion", "phone", "electronics"].map((slug) => shopDepartmentBySlug(slug)).filter(Boolean)).map((entry) => {
+                    const product = "price" in entry ? entry : null;
+                    const department = product ? null : entry;
+                    const href = product ? `/merchandise/${product.id}` : shopDepartmentPath(department!);
+                    const savedAmount = product && product.originalPrice != null && product.originalPrice > product.price ? product.originalPrice - product.price : null;
+                    const headline = product
+                      ? savedAmount != null
+                        ? `${priceLabel(savedAmount)} OFF`
+                        : priceLabel(product.price)
+                      : department!.title.replace(" in Kenya", "");
+                    const detail = product ? `from ${priceLabel(product.price)}` : "Shop this department";
+                    const foot = product ? product.category || "CMF Shop" : "Kenya shillings";
+                    return (
+                      <Link key={href} href={href} className="w-[132px] shrink-0 rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
+                        <strong className="block text-[14px] font-bold leading-5 text-[#FF2751]">{headline}</strong>
+                        <span className="mt-0.5 block text-[11px] leading-4 text-[#FF7D97]">{detail}</span>
+                        <span className="mt-2 block truncate text-[12px] font-bold text-[#FF2751]">{foot}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="grid min-h-[180px] grid-cols-2">
+                {(heroTiles.length ? heroTiles : [null, null]).slice(0, 2).map((item, index) => {
+                  const fallback = shopDepartmentBySlug(index === 0 ? "electronics" : "fashion");
+                  const href = item ? `/merchandise/${item.id}` : fallback ? shopDepartmentPath(fallback) : "/merchandise";
+                  const label = index === 0 ? "Top deals" : item?.category || fallback?.title.replace(" in Kenya", "") || "Fashion";
+                  return (
+                    <Link key={href + index} href={href} className={`relative min-h-[180px] overflow-hidden ${index === 0 ? "bg-[#12324A]" : "bg-[#4A3014]"}`}>
+                      {item?.image ? <ProductPhoto src={item.image} alt={item.name} sizes="280px" /> : null}
+                      <span className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                      <span className={`absolute left-3 top-3 text-[16px] font-bold ${index === 0 ? "text-[#9AD7FF]" : "text-[#FFD7A8]"}`}>{label}</span>
+                      <span className="absolute bottom-3 left-3 rounded bg-black/55 px-2 py-1 text-[15px] font-semibold text-white">
+                        {item ? priceLabel(item.price) : "Shop"}
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </section>
         ) : null}
 
-        {browsing && mosaic.length > 0 ? (
-          <section className="mb-4 grid gap-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" aria-label="Featured products">
-            <Link href={`/merchandise/${mosaic[0].id}`} className="relative min-h-[240px] overflow-hidden bg-white lg:min-h-[460px]">
-              <ProductPhoto src={mosaic[0].image} alt={mosaic[0].name} sizes="(min-width: 1024px) 50vw, 100vw" />
-              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-left text-white">
-                <span className="block text-xs font-semibold uppercase tracking-wide">CMF Shop</span>
-                <span className="mt-1 block text-2xl font-bold leading-7">{mosaic[0].name}</span>
-                <span className="mt-1 block text-lg font-bold text-[#FFD0D0]">{priceLabel(mosaic[0].price)}</span>
-              </span>
-            </Link>
-            <div className="grid grid-cols-4 gap-2">
-              {mosaic.slice(1).map((item) => (
-                <Link key={item.id} href={`/merchandise/${item.id}`} className="bg-white p-1.5">
-                  <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
-                    <ProductPhoto src={item.image} alt={item.name} sizes="120px" />
-                  </span>
-                  <strong className="mt-1 block truncate text-left text-[12px] font-bold text-[#FF4747]">{priceLabel(item.price)}</strong>
-                </Link>
-              ))}
+        {browsing && (bundleRow.length > 0 || superRow.length > 0) ? (
+          <section aria-labelledby="deals-title">
+            <h2 id="deals-title" className="!mb-2 !text-left !text-[22px] !font-bold !leading-8 !tracking-normal !text-[#222]">Today&apos;s deals</h2>
+            <div className="mb-3 grid gap-3 lg:grid-cols-2">
+              <DealLane title="Bundle deals" pill="Lowest prices in the shop" pillClass="bg-[#FFF6DD]" items={bundleRow} />
+              <DealLane title="SuperDeals" pill={maxOff ? `Up to ${maxOff}% off` : "Featured prices"} pillClass="bg-[#FEEBEB]" items={superRow} />
             </div>
           </section>
         ) : null}
