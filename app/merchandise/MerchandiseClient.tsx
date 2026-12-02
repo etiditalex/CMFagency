@@ -44,8 +44,8 @@ function DealLane({ title, pill, pillClass, items }: { title: string; pill: stri
   return (
     <div className="bg-white px-3 py-3">
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <h3 className="!m-0 !text-left !text-[20px] !font-bold !leading-7 !tracking-normal !text-[#222]">{title}</h3>
-        <span className={`rounded-full px-2.5 py-1 text-[13px] font-medium text-[#222] ${pillClass}`}>{pill}</span>
+        <h3 className="shop-lane-title !m-0 !text-left !text-[#222]">{title}</h3>
+        <span className={`rounded-full px-2.5 py-1 text-[12px] font-normal text-[#222] ${pillClass}`}>{pill}</span>
       </div>
       <div className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {items.map((item) => {
@@ -54,10 +54,10 @@ function DealLane({ title, pill, pillClass, items }: { title: string; pill: stri
             <Link key={`${title}-${item.id}`} href={`/merchandise/${item.id}`} className="w-[148px] shrink-0">
               <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
                 <ProductPhoto src={item.image} alt={item.name} sizes="148px" />
-                {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-bold leading-4 text-white">-{off}%</span> : null}
+                {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-normal leading-4 text-white">-{off}%</span> : null}
               </span>
-              <span className="mt-1 line-clamp-2 block min-h-8 text-left text-[12px] leading-4 text-[#222]">{item.name}</span>
-              <strong className="mt-1 block text-left text-[15px] font-bold leading-5 text-[#FF4747]">{priceLabel(item.price)}</strong>
+              <span className="shop-card-title mt-1 line-clamp-2 block min-h-8 text-left">{item.name}</span>
+              <strong className="shop-price mt-1 block text-left">{priceLabel(item.price)}</strong>
             </Link>
           );
         })}
@@ -341,10 +341,10 @@ export default function MerchandiseClient({
   };
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#F5F5F5] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#222]">
+    <div className="shop-market min-h-screen overflow-x-hidden bg-[#F5F5F5] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#222]">
       <header className="bg-white">
         <div className="mx-auto flex w-full max-w-[1400px] items-center gap-3 px-3 py-3 sm:gap-5 sm:px-5">
-          <h1 className="!m-0 shrink-0 !text-left !text-xl !font-bold !tracking-normal !text-[#191919] sm:!text-2xl">
+          <h1 className="shop-wordmark !m-0 shrink-0 !text-left !text-[#191919]">
             <Link href="/merchandise">CMF Shop</Link>
           </h1>
           <form
@@ -363,18 +363,18 @@ export default function MerchandiseClient({
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search products"
-                className="min-w-0 flex-1 bg-transparent px-2 text-sm text-[#222] outline-none"
+                className="min-w-0 flex-1 bg-transparent px-2 text-[14px] font-normal text-[#222] outline-none"
               />
               <button
                 type="submit"
                 disabled={pulling}
-                className="h-full shrink-0 bg-[#FF4747] px-4 text-sm font-bold text-white hover:bg-[#E53E3E] disabled:opacity-60 sm:px-7"
+                className="h-full shrink-0 bg-[#FF4747] px-4 text-[14px] font-normal text-white hover:bg-[#E53E3E] disabled:opacity-60 sm:px-7"
               >
                 {pulling ? "…" : "Search"}
               </button>
             </label>
           </form>
-          <Link href="/cart" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#222]">
+          <Link href="/cart" className="inline-flex shrink-0 items-center gap-1.5 text-[14px] font-normal text-[#222]">
             <ShoppingCart size={22} />
             <span className="hidden sm:inline">Cart</span>
           </Link>
@@ -399,12 +399,12 @@ export default function MerchandiseClient({
                 key={category}
                 type="button"
                 onClick={() => selectCategory(category)}
-                className={`flex w-[76px] shrink-0 flex-col items-center gap-1.5 px-1 py-1 ${active ? "text-[#FF4747]" : "text-[#222]"}`}
+                className={`flex w-[76px] shrink-0 flex-col items-center gap-1.5 px-1 py-1 ${active ? "is-active text-[#FF4747]" : "text-[#222]"}`}
               >
                 <span className={`relative h-14 w-14 overflow-hidden rounded-full bg-white ${active ? "ring-2 ring-[#FF4747]" : ""}`}>
                   {sample?.image ? <ProductPhoto src={sample.image} alt="" sizes="56px" /> : null}
                 </span>
-                <span className="line-clamp-2 text-center text-[12px] leading-4">{category === "Phone" ? "Phones" : category}</span>
+                <span className="shop-cat line-clamp-2 text-center">{category === "Phone" ? "Phones" : category}</span>
               </button>
             );
           })}
@@ -414,12 +414,12 @@ export default function MerchandiseClient({
           <section className="relative mb-3 min-h-[240px] overflow-hidden bg-[#2A0858]" aria-label="Shop sale">
             <div className="pointer-events-none absolute -left-6 top-0 h-full w-[46%] bg-[radial-gradient(circle_at_30%_40%,#ff4fd8_0%,#7a15d6_38%,transparent_70%)]" />
             <div className="pointer-events-none absolute left-[8%] top-6 hidden select-none sm:block">
-              <p className="!m-0 !text-left !text-[42px] !font-black !leading-none !tracking-tight !text-white">CMF</p>
-              <p className="!m-0 !text-left !text-[42px] !font-black !leading-none !tracking-tight !text-[#FF4FD8]">SALE</p>
+              <p className="!m-0 !text-left !text-[28px] !font-bold !leading-none !tracking-normal !text-white">CMF</p>
+              <p className="!m-0 !text-left !text-[28px] !font-bold !leading-none !tracking-normal !text-[#FF4FD8]">SALE</p>
             </div>
             <div className="relative grid min-h-[240px] lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
               <div className="flex flex-col justify-end px-3 py-4 sm:px-5 sm:pb-5">
-                <p className="!m-0 !text-left !text-[18px] !font-bold !leading-6 !text-white sm:!text-[20px]">Sale on now</p>
+                <p className="!m-0 !text-left !text-[16px] !font-bold !leading-6 !text-white">Sale on now</p>
                 <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                   {heroTickets.length
                     ? heroTickets.map((item) => {
@@ -468,7 +468,7 @@ export default function MerchandiseClient({
 
         {browsing && (bundleRow.length > 0 || superRow.length > 0) ? (
           <section aria-labelledby="deals-title">
-            <h2 id="deals-title" className="!mb-2 !text-left !text-[22px] !font-bold !leading-8 !tracking-normal !text-[#222]">Today&apos;s deals</h2>
+            <h2 id="deals-title" className="shop-section-title !mb-2 !text-left !text-[#191919]">Today&apos;s deals</h2>
             <div className="mb-3 grid gap-3 lg:grid-cols-2">
               <DealLane title="Bundle deals" pill="Lowest prices in the shop" pillClass="bg-[#FFF6DD]" items={bundleRow} />
               <DealLane title="SuperDeals" pill={maxOff ? `Up to ${maxOff}% off` : "Featured prices"} pillClass="bg-[#FEEBEB]" items={superRow} />
@@ -477,7 +477,7 @@ export default function MerchandiseClient({
         ) : null}
 
         <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <h2 id="shop-products" className="scroll-mt-28 !m-0 !text-left !text-[20px] !font-bold !leading-7 !tracking-normal !text-[#222] sm:!text-center sm:w-full">
+          <h2 id="shop-products" className="shop-section-title scroll-mt-28 !m-0 !text-center !text-[#191919]">
             {browsing ? "More to love" : selectedCategory === "All" ? "Shop results" : selectedCategory === "Phone" ? "Phones" : selectedCategory}
           </h2>
         </div>
@@ -621,17 +621,17 @@ export default function MerchandiseClient({
                     ) : null}
                   </div>
                   <div className="flex flex-1 flex-col pt-2">
-                    <h2 className="line-clamp-2 min-h-8 !text-left !text-[13px] !font-normal !leading-4 !tracking-normal !text-[#222]">
+                    <h2 className="shop-card-title line-clamp-2 min-h-8 !text-left">
                       <Link href={`/merchandise/${item.id}`}>{item.name}</Link>
                     </h2>
                     <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-                      <strong className="text-[16px] font-bold leading-5 text-[#FF4747]">{priceLabel(item.price)}</strong>
+                      <strong className="shop-price">{priceLabel(item.price)}</strong>
                       {item.originalPrice != null && item.originalPrice > item.price ? (
-                        <span className="text-[12px] text-[#999] line-through">{priceLabel(item.originalPrice)}</span>
+                        <span className="shop-was">{priceLabel(item.originalPrice)}</span>
                       ) : null}
                     </div>
                     {item.rating > 0 || item.orders > 0 ? (
-                      <div className="mt-0.5 flex items-center gap-1 text-[12px] text-[#999]">
+                      <div className="shop-sold mt-0.5 flex items-center gap-1">
                         {item.rating > 0 ? (
                           <>
                             <Star className="h-3 w-3 fill-[#FFB400] text-[#FFB400]" />

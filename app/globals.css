@@ -2405,6 +2405,72 @@
   color: #1148c0;
 }
 
+/* Merchandise listing uses a plain UI sans, matching a marketplace grid: regular names, bold prices. */
+.shop-market,
+.shop-market :is(h1, h2, h3, p, a, button, span, strong, input, select, label) {
+  font-family: var(--font-inter), Inter, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+  font-style: normal !important;
+  text-transform: none !important;
+}
+
+.shop-market .shop-wordmark {
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+
+.shop-market .shop-cat {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: #222 !important;
+}
+
+.shop-market button.is-active .shop-cat {
+  color: #ff4747 !important;
+}
+
+.shop-market .shop-section-title {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  line-height: 28px !important;
+}
+
+.shop-market .shop-lane-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 22px !important;
+}
+
+.shop-market .shop-card-title,
+.shop-market .shop-card-title a {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: #222 !important;
+}
+
+.shop-market .shop-price {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 20px !important;
+  color: #ff4747 !important;
+}
+
+.shop-market .shop-was,
+.shop-market .shop-sold,
+.shop-market .shop-sold span {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 16px !important;
+  color: #999 !important;
+}
+
+.shop-market .shop-was {
+  text-decoration: line-through;
+}
+
 .shop-guide {
   width: 100%;
   padding: 1.5rem 0.75rem 2.5rem;
