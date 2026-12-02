@@ -10,12 +10,9 @@ import { supabase } from "@/lib/supabase";
 import BlogPromoCarousel from "@/components/blogs/BlogPromoCarousel";
 import type { BlogSidebarAdRow } from "@/lib/blog-server";
 import { canOptimizeRemoteImage } from "@/lib/image-hosts";
-import banner from "./sale-banner.module.css";
-import KesPrice from "@/app/merchandise/KesPrice";
 import {
   SUPPLIER_DEPARTMENTS,
   discountPercent,
-  formatKes,
   loadActiveMerchandise,
   type MerchItem,
 } from "@/lib/dropship/catalog";
@@ -35,6 +32,25 @@ function soldLabel(orders: number): string {
 
 function needsOptions(item: MerchItem): boolean {
   return item.sizes.length > 0 || item.colors.length > 0;
+}
+
+function priceLabel(amount: number): string {
+  return `KSh ${Math.round(amount).toLocaleString("en-KE")}`;
+}
+
+function ProductPhoto({ src, alt, sizes }: { src: string; alt: string; sizes: string }) {
+  if (!src) return null;
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      fill
+      sizes={sizes}
+      referrerPolicy="no-referrer"
+      unoptimized={!canOptimizeRemoteImage(src)}
+      className="object-cover"
+    />
+  );
 }
 
 export default function MerchandiseClient({
@@ -192,33 +208,11 @@ export default function MerchandiseClient({
     void pullSupplier("fashion clothes", "Fashion");
   }, [supplierConfigured, merchandise, pullSupplier]);
 
-  const heroOffers = useMemo(() => {
-    const deals = merchandise
-      .filter((item) => item.originalPrice != null && item.originalPrice > item.price)
-      .sort((a, b) => b.originalPrice! - b.price - (a.originalPrice! - a.price))
-      .slice(0, 4)
-      .map((item) => ({
-        key: String(item.id),
-        href: `/merchandise/${item.id}`,
-        title: `${formatKes(item.originalPrice! - item.price)} OFF`,
-        detail: `from ${formatKes(item.price)}`,
-        chip: item.category || "Shop deal",
-        image: item.image,
-        name: item.name,
-      }));
-    return deals;
-  }, [merchandise]);
-
   const browsing = selectedCategory === "All" && !searchQuery.trim() && !savedOnly && !saleOnly && !inStockOnly && priceBand === "all" && sort === "featured";
   const featured = merchandise.filter(item => item.image && item.inStock);
-  const byPrice = [...featured].sort((a, b) => a.price - b.price);
   const deals = featured.filter(item => discountPercent(item.price, item.originalPrice));
-  const topPicks = [...featured].sort((a, b) => b.orders - a.orders);
-  const collections = [
-    { title: "Budget finds", items: byPrice.slice(0, 3) },
-    { title: deals.length ? "SuperDeals" : "Featured picks", items: (deals.length ? deals : topPicks).slice(0, 3) },
-  ];
-  const departments = Array.from(new Set(featured.map(item => item.category).filter(Boolean))).slice(0, 2);
+  const dealRow = (deals.length ? deals : featured).slice(0, 10);
+  const mosaic = featured.slice(0, 9);
   const categories = useMemo(() => {
     const names = new Set<string>(SUPPLIER_DEPARTMENTS.map((item) => item.id));
     for (const item of merchandise) {
@@ -299,12 +293,27 @@ export default function MerchandiseClient({
   const activeFilterCount =
     (priceBand !== "all" ? 1 : 0) + (inStockOnly ? 1 : 0) + (saleOnly ? 1 : 0) + (savedOnly ? 1 : 0);
 
+  const selectCategory = (category: string) => {
+    const department = SUPPLIER_DEPARTMENTS.find((item) => item.id === category);
+    setSearchQuery("");
+    setFocusIds([]);
+    setSavedOnly(false);
+    if (department && supplierConfigured === false) {
+      setSupplierNote("Supplier catalog is not connected yet. You are browsing this shop’s own products.");
+      if (merchandise.some((item) => item.category === category)) setSelectedCategory(category);
+      return;
+    }
+    setSelectedCategory(category);
+    if (department) void pullSupplier(department.query, department.id);
+  };
+
   return (
-    <div className="min-h-screen overflow-x-hidden bg-white pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-      <header className="border-b bg-white text-[#191919]">
-        <div className="container-custom grid grid-cols-[1fr_auto] items-center gap-3 py-4 md:flex md:gap-6">
-          <h1 className="!m-0 !text-left !text-2xl !font-bold !text-black">CMF Shop</h1>
-          <div className="col-span-2 row-start-2 min-w-0 md:flex-1">
+    <div className="min-h-screen overflow-x-hidden bg-[#F5F5F5] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#222]">
+      <header className="bg-white">
+        <div className="mx-auto flex w-full max-w-[1400px] items-center gap-3 px-3 py-3 sm:gap-5 sm:px-5">
+          <h1 className="!m-0 shrink-0 !text-left !text-xl !font-bold !tracking-normal !text-[#191919] sm:!text-2xl">
+            <Link href="/merchandise">CMF Shop</Link>
+          </h1>
           <form
             className="min-w-0 flex-1"
             onSubmit={(event) => {
@@ -313,32 +322,34 @@ export default function MerchandiseClient({
               void pullSupplier(searchQuery);
             }}
           >
-            <label className="relative block">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-[#6B6B7A]" />
+            <label className="flex h-10 items-center overflow-hidden rounded-full border-2 border-[#222] bg-white sm:h-11">
+              <Search className="ml-3 h-4 w-4 shrink-0 text-[#999]" />
               <input
                 type="search"
                 aria-label="Search merchandise"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search products"
-                className="w-full rounded-full border border-[#E4E7EF] bg-[#F6F7FB] py-3 pl-11 pr-24 text-base text-[#151321] outline-none ring-[#1148C0] focus:bg-white focus:ring-2 md:py-3.5 md:pl-12 md:pr-28 md:text-sm"
+                className="min-w-0 flex-1 bg-transparent px-2 text-sm text-[#222] outline-none"
               />
               <button
                 type="submit"
                 disabled={pulling}
-                className="absolute right-1.5 top-1/2 min-h-10 -translate-y-1/2 rounded-full bg-neutral-800 px-3 text-xs font-bold text-white hover:bg-black disabled:opacity-60 md:px-3"
+                className="h-full shrink-0 bg-[#FF4747] px-4 text-sm font-bold text-white hover:bg-[#E53E3E] disabled:opacity-60 sm:px-7"
               >
-                {pulling ? "Searching…" : "Search"}
+                {pulling ? "…" : "Search"}
               </button>
             </label>
           </form>
-          </div>
-          <Link href="/cart" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"><ShoppingCart size={20} /> Cart</Link>
+          <Link href="/cart" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#222]">
+            <ShoppingCart size={22} />
+            <span className="hidden sm:inline">Cart</span>
+          </Link>
         </div>
-        {supplierNote && <p className="container-custom pb-3 text-sm text-gray-700">{supplierNote}</p>}
+        {supplierNote ? <p className="mx-auto w-full max-w-[1400px] px-3 pb-3 text-sm text-[#666] sm:px-5">{supplierNote}</p> : null}
       </header>
 
-      <section className="container-custom py-4 md:py-8">
+      <div className="mx-auto w-full max-w-[1400px] px-3 py-3 sm:px-5">
         {catalogError ? (
           <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
             <p className="font-semibold">Products could not be loaded.</p>
@@ -346,105 +357,75 @@ export default function MerchandiseClient({
           </div>
         ) : null}
 
-        <div className="-mx-4 mb-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+        <nav aria-label="Shop categories" className="mb-3 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => {
-            const department = SUPPLIER_DEPARTMENTS.find((item) => item.id === category);
             const active = selectedCategory === category;
+            const sample = category === "All" ? featured[0] : merchandise.find((item) => item.category === category && item.image);
             return (
               <button
                 key={category}
                 type="button"
-                onClick={() => {
-                  setSearchQuery("");
-                  setFocusIds([]);
-                  setSavedOnly(false);
-                  if (department && supplierConfigured === false) {
-                    setSupplierNote("Supplier catalog is not connected yet. You are browsing this shop’s own products.");
-                    if (merchandise.some((item) => item.category === category)) setSelectedCategory(category);
-                    return;
-                  }
-                  setSelectedCategory(category);
-                  if (department) void pullSupplier(department.query, department.id);
-                }}
-                className={`shrink-0 snap-start rounded-full px-4 py-2.5 text-sm font-semibold transition ${
-                  active ? "bg-[#151321] text-white" : "bg-white text-[#151321] ring-1 ring-[#E4E7EF] hover:bg-[#E7EEFB]"
-                }`}
+                onClick={() => selectCategory(category)}
+                className={`flex w-[76px] shrink-0 flex-col items-center gap-1.5 px-1 py-1 ${active ? "text-[#FF4747]" : "text-[#222]"}`}
               >
-                {category}
+                <span className={`relative h-14 w-14 overflow-hidden rounded-full bg-white ${active ? "ring-2 ring-[#FF4747]" : ""}`}>
+                  {sample?.image ? <ProductPhoto src={sample.image} alt="" sizes="56px" /> : null}
+                </span>
+                <span className="line-clamp-2 text-center text-[12px] leading-4">{category === "Phone" ? "Phones" : category}</span>
               </button>
             );
           })}
-        </div>
+        </nav>
 
-        {browsing && (
-          <section className={banner.sale} aria-labelledby="sale-title">
-            <div className={banner.copy}>
-              <p>CMF Shop deals</p>
-              <h2 id="sale-title">{deals.length ? `UP TO ${deals.reduce((max, item) => Math.max(max, discountPercent(item.price, item.originalPrice) ?? 0), 0)}% OFF` : "Shop the collection"}</h2>
-              <div className={banner.offers}>
-                {heroOffers.slice(0, 3).map(offer => (
-                  <Link key={offer.key} href={offer.href} className={banner.ticket}>
-                    <strong>{offer.title}</strong><small>{offer.detail}</small><span>View deal</span>
+        {browsing && dealRow.length > 0 ? (
+          <section className="mb-3 bg-white px-3 py-3" aria-labelledby="deals-title">
+            <h2 id="deals-title" className="!mb-3 !text-left !text-[18px] !font-bold !leading-6 !tracking-normal !text-[#222]">Today&apos;s deals</h2>
+            <div className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              {dealRow.map((item) => {
+                const off = discountPercent(item.price, item.originalPrice);
+                return (
+                  <Link key={item.id} href={`/merchandise/${item.id}`} className="w-[132px] shrink-0">
+                    <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
+                      <ProductPhoto src={item.image} alt={item.name} sizes="132px" />
+                      {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-bold leading-4 text-white">-{off}%</span> : null}
+                    </span>
+                    <strong className="mt-1 block text-left text-[15px] font-bold leading-5 text-[#FF4747]">{priceLabel(item.price)}</strong>
                   </Link>
-                ))}
-                {deals[0]?.image && <Link href={`/merchandise/${deals[0].id}`} className={banner.topDeal} aria-label={`Top deal: ${deals[0].name}`}>
-                  <Image src={deals[0].image} alt="" width={72} height={72} unoptimized={!canOptimizeRemoteImage(deals[0].image)} />
-                  <span>Top deal<strong>{formatKes(deals[0].price)}</strong></span>
-                </Link>}
-                {!heroOffers.length && <a href="#shop-products" className={banner.ticket}>Browse products</a>}
-              </div>
+                );
+              })}
             </div>
-            <div className={banner.graphic} aria-hidden="true"><b>CMF</b><strong>DEALS</strong><i>Sale</i></div>
           </section>
-        )}
-        {browsing && <div className="mb-7 bg-neutral-100 py-2 text-center text-xs">Prices in KSh - M-Pesa and card checkout</div>}
-        {browsing && featured.length > 0 && (
-          <section className="mb-8">
-            <h2 className="!mb-4 !text-center !text-2xl">{deals.length ? "Today's deals" : "Featured finds"}</h2>
-            <div className="grid gap-4 md:grid-flow-col md:auto-cols-fr">
-              {collections.map(group => (
-                <section key={group.title} className="border border-gray-200 p-3 md:p-5">
-                  <h3 className="!mb-3 !text-center !text-lg">{group.title}</h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    {group.items.map(item => (
-                      <Link key={item.id} href={`/merchandise/${item.id}`} className="min-w-0 text-left">
-                        <Image src={item.image} alt="" width={160} height={160} unoptimized={!canOptimizeRemoteImage(item.image)} className="aspect-square w-full object-cover" />
-                        <span className="mt-1 line-clamp-2 text-xs">{item.name}</span>
-                        <strong className="text-sm text-rose-700">{formatKes(item.price)}</strong>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
+        ) : null}
+
+        {browsing && mosaic.length > 0 ? (
+          <section className="mb-4 grid gap-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]" aria-label="Featured products">
+            <Link href={`/merchandise/${mosaic[0].id}`} className="relative min-h-[240px] overflow-hidden bg-white lg:min-h-[460px]">
+              <ProductPhoto src={mosaic[0].image} alt={mosaic[0].name} sizes="(min-width: 1024px) 50vw, 100vw" />
+              <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 text-left text-white">
+                <span className="block text-xs font-semibold uppercase tracking-wide">CMF Shop</span>
+                <span className="mt-1 block text-2xl font-bold leading-7">{mosaic[0].name}</span>
+                <span className="mt-1 block text-lg font-bold text-[#FFD0D0]">{priceLabel(mosaic[0].price)}</span>
+              </span>
+            </Link>
+            <div className="grid grid-cols-4 gap-2">
+              {mosaic.slice(1).map((item) => (
+                <Link key={item.id} href={`/merchandise/${item.id}`} className="bg-white p-1.5">
+                  <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
+                    <ProductPhoto src={item.image} alt={item.name} sizes="120px" />
+                  </span>
+                  <strong className="mt-1 block truncate text-left text-[12px] font-bold text-[#FF4747]">{priceLabel(item.price)}</strong>
+                </Link>
               ))}
             </div>
           </section>
-        )}
-        {browsing && departments.length > 0 && (
-          <section className="relative isolate mb-10 overflow-hidden bg-neutral-800 p-4 md:p-8">
-            <Image src={featured[0].image} alt="" fill sizes="100vw" unoptimized={!canOptimizeRemoteImage(featured[0].image)} className="-z-10 object-cover opacity-30" />
-            <h2 className="!mb-5 !text-left !text-2xl !font-bold !text-white">Shop by department</h2>
-            <div className="grid gap-4 md:grid-flow-col md:auto-cols-fr">
-              {departments.map(department => (
-                <section key={department} className="bg-white p-4">
-                  <h3 className="!mb-3 !text-center !text-lg">{department}</h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    {featured.filter(item => item.category === department).slice(0, 3).map(item => (
-                      <Link key={item.id} href={`/merchandise/${item.id}`} aria-label={item.name}>
-                        <Image src={item.image} alt="" width={160} height={160} unoptimized={!canOptimizeRemoteImage(item.image)} className="aspect-square w-full object-cover" />
-                        <span className="text-xs font-semibold">{formatKes(item.price)}</span>
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          </section>
-        )}
-        {browsing && promoAds.length > 0 && (
-          <section className="mb-8"><BlogPromoCarousel ads={promoAds} imageMaxClass="max-h-[min(360px,45vh)]" /></section>
-        )}
-        <h2 id="shop-products" className="scroll-mt-28 !mb-4 !text-center !text-2xl !font-bold">{browsing ? "More to love" : selectedCategory === "All" ? "Shop results" : selectedCategory}</h2>
-        <div className="mb-4 rounded-2xl border border-[#E4E7EF] bg-white p-3 sm:mb-5">
+        ) : null}
+
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <h2 id="shop-products" className="scroll-mt-28 !m-0 !text-left !text-[20px] !font-bold !leading-7 !tracking-normal !text-[#222] sm:!text-center sm:w-full">
+            {browsing ? "More to love" : selectedCategory === "All" ? "Shop results" : selectedCategory === "Phone" ? "Phones" : selectedCategory}
+          </h2>
+        </div>
+        <div className="mb-3 bg-white px-3 py-2">
           <div className="flex items-center gap-2 sm:hidden">
             <button
               type="button"
@@ -486,7 +467,7 @@ export default function MerchandiseClient({
                 type="button"
                 onClick={() => setPriceBand(id)}
                 className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${
-                  priceBand === id ? "bg-[#E7EEFB] text-[#0D3A99]" : "text-[#6B6B7A] hover:bg-[#F6F7FB]"
+                  priceBand === id ? "bg-[#DDF6E8] text-[#157A48]" : "text-[#6B6B7A] hover:bg-[#F6F7FB]"
                 }`}
               >
                 {label}
@@ -495,21 +476,21 @@ export default function MerchandiseClient({
             <button
               type="button"
               onClick={() => setInStockOnly((value) => !value)}
-              className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${inStockOnly ? "bg-[#E7EEFB] text-[#0D3A99]" : "text-[#6B6B7A]"}`}
+              className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${inStockOnly ? "bg-[#DDF6E8] text-[#157A48]" : "text-[#6B6B7A]"}`}
             >
               In stock
             </button>
             <button
               type="button"
               onClick={() => setSaleOnly((value) => !value)}
-              className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${saleOnly ? "bg-[#E7EEFB] text-[#0D3A99]" : "text-[#6B6B7A]"}`}
+              className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${saleOnly ? "bg-[#DDF6E8] text-[#157A48]" : "text-[#6B6B7A]"}`}
             >
               On sale
             </button>
             <button
               type="button"
               onClick={() => setSavedOnly((value) => !value)}
-              className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${savedOnly ? "bg-[#E7EEFB] text-[#0D3A99]" : "text-[#6B6B7A]"}`}
+              className={`min-h-10 rounded-full px-3 py-2 text-xs font-semibold ${savedOnly ? "bg-[#DDF6E8] text-[#157A48]" : "text-[#6B6B7A]"}`}
             >
               Saved
             </button>
@@ -533,7 +514,7 @@ export default function MerchandiseClient({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-x-3 md:gap-y-6 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
           {loadingCatalog &&
             [1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
               <div key={`sk-${i}`} className="overflow-hidden rounded-2xl border border-[#E4E7EF] bg-white">
@@ -553,97 +534,57 @@ export default function MerchandiseClient({
               const inCart = cart.some((cartItem) => cartItem.key === lineKey);
               const choose = needsOptions(item);
               return (
-                <article key={item.id} className="group flex flex-col bg-white">
-                  <div className="relative aspect-square overflow-hidden rounded-md bg-[#F6F7FB]">
+                <article key={item.id} className="group flex flex-col bg-white p-2">
+                  <div className="relative aspect-square overflow-hidden bg-[#F7F7F7]">
                     <Link href={`/merchandise/${item.id}`} className="absolute inset-0" aria-label={item.name}>
-                      {item.image ? (
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          fill
-                          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
-                          referrerPolicy="no-referrer"
-                          unoptimized={!canOptimizeRemoteImage(item.image)}
-                          className="object-cover transition duration-500 group-hover:scale-[1.03]"
-                        />
-                      ) : null}
+                      {item.image ? <ProductPhoto src={item.image} alt={item.name} sizes="(min-width: 1024px) 16vw, 50vw" /> : null}
                     </Link>
-                    {item.source === "aliexpress" ? (
-                      <span className="absolute bottom-2 left-2 rounded bg-white/95 px-1.5 py-0.5 text-[11px] font-normal text-[#666666]">
-                        Supplier
-                      </span>
-                    ) : null}
+                    {off ? <span className="absolute left-1.5 top-1.5 bg-[#FF4747] px-1 text-[11px] font-bold leading-4 text-white">-{off}%</span> : null}
                     {!item.inStock ? (
                       <div className="absolute inset-0 flex items-center justify-center bg-white/70">
-                        <span className="rounded-full bg-[#151321] px-3 py-1 text-xs font-bold text-white">Out of stock</span>
+                        <span className="bg-[#222] px-2 py-0.5 text-[11px] font-bold text-white">Out of stock</span>
                       </div>
                     ) : null}
                     <button
                       type="button"
                       onClick={() => toggleSaved(item.id)}
-                      className="absolute right-2 top-2 rounded-full bg-white p-2 shadow-sm"
+                      className="absolute right-1.5 top-1.5 rounded-full bg-white/90 p-1.5"
                       aria-label={saved.includes(item.id) ? "Remove from saved" : "Save product"}
                     >
-                      <Heart className={`h-4 w-4 ${saved.includes(item.id) ? "fill-[#D64545] text-[#D64545]" : "text-[#151321]"}`} />
+                      <Heart className={`h-3.5 w-3.5 ${saved.includes(item.id) ? "fill-[#FF4747] text-[#FF4747]" : "text-[#222]"}`} />
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => item.image && setLightbox({ src: item.image, alt: item.name })}
-                      className="absolute bottom-2 right-2 hidden rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#151321] shadow-sm group-hover:inline"
-                    >
-                      Zoom
-                    </button>
+                    {!choose && item.inStock ? (
+                      <button
+                        type="button"
+                        onClick={() => addItem(item)}
+                        className="absolute bottom-1.5 right-1.5 hidden rounded-full bg-white p-1.5 shadow-sm group-hover:inline-flex"
+                        aria-label={inCart ? "Added to cart" : "Add to cart"}
+                      >
+                        {inCart ? <Check className="h-3.5 w-3.5 text-[#2CBD71]" /> : <ShoppingCart className="h-3.5 w-3.5 text-[#222]" />}
+                      </button>
+                    ) : null}
                   </div>
-                  <div className="flex flex-1 flex-col px-1 pb-3 pt-2">
-                    <h2 className="line-clamp-2 min-h-9 !text-left !text-sm !font-normal !leading-[18px] !tracking-normal !text-[#191919]">
-                      <Link href={`/merchandise/${item.id}`} className="hover:text-[#191919]">
-                        {item.name}
-                      </Link>
+                  <div className="flex flex-1 flex-col pt-2">
+                    <h2 className="line-clamp-2 min-h-8 !text-left !text-[13px] !font-normal !leading-4 !tracking-normal !text-[#222]">
+                      <Link href={`/merchandise/${item.id}`}>{item.name}</Link>
                     </h2>
+                    <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+                      <strong className="text-[16px] font-bold leading-5 text-[#FF4747]">{priceLabel(item.price)}</strong>
+                      {item.originalPrice != null && item.originalPrice > item.price ? (
+                        <span className="text-[12px] text-[#999] line-through">{priceLabel(item.originalPrice)}</span>
+                      ) : null}
+                    </div>
                     {item.rating > 0 || item.orders > 0 ? (
-                      <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-[#666666]">
+                      <div className="mt-0.5 flex items-center gap-1 text-[12px] text-[#999]">
                         {item.rating > 0 ? (
                           <>
                             <Star className="h-3 w-3 fill-[#FFB400] text-[#FFB400]" />
                             <span>{item.rating.toFixed(1)}</span>
                           </>
                         ) : null}
-                        {item.orders > 0 ? <span className="text-[#191919]">{soldLabel(item.orders)}</span> : null}
+                        {item.orders > 0 ? <span>{soldLabel(item.orders)}</span> : null}
                       </div>
                     ) : null}
-                    <div className="mt-1 flex flex-wrap items-baseline gap-1">
-                      <KesPrice amount={item.price} currencyClass="text-xs" amountClass="text-base sm:text-xl" />
-                      {item.originalPrice != null && item.originalPrice > item.price ? (
-                        <span className="text-xs font-normal text-[#999999] line-through">
-                          KSh{Math.round(item.originalPrice).toLocaleString("en-KE")}
-                        </span>
-                      ) : null}
-                      {off ? <span className="text-sm font-normal text-[#F00633]">-{off}%</span> : null}
-                    </div>
-                    {choose ? (
-                      <Link
-                        href={`/merchandise/${item.id}`}
-                        className="mt-2 inline-flex min-h-10 w-full items-center justify-center rounded-full border border-[#191919] px-3 py-2 text-xs font-medium text-[#191919] hover:bg-[#191919] hover:text-white"
-                      >
-                        Choose options
-                      </Link>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={!item.inStock}
-                        onClick={() => addItem(item)}
-                        className={`mt-2 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full px-3 py-2 text-xs font-medium ${
-                          !item.inStock
-                            ? "cursor-not-allowed bg-[#E4E7EF] text-[#6B6B7A]"
-                            : inCart
-                              ? "bg-[#2CBD71] text-white"
-                              : "bg-[#1148C0] text-white hover:bg-[#0D3A99]"
-                        }`}
-                      >
-                        {inCart ? <Check className="h-3.5 w-3.5" /> : <ShoppingCart className="h-3.5 w-3.5" />}
-                        {inCart ? "Added" : "Add to cart"}
-                      </button>
-                    )}
                   </div>
                 </article>
               );
@@ -660,7 +601,10 @@ export default function MerchandiseClient({
             </p>
           </div>
         ) : null}
-      </section>
+        {browsing && promoAds.length > 0 ? (
+          <section className="mt-6"><BlogPromoCarousel ads={promoAds} imageMaxClass="max-h-[min(360px,45vh)]" /></section>
+        ) : null}
+      </div>
 
       <AnimatePresence>
         {showToast ? (

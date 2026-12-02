@@ -88,7 +88,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
                     type="button"
                     onClick={() => setPhoto(src)}
                     className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border ${
-                      src === photo ? "border-[#1148C0]" : "border-[#E4E7EF]"
+                      src === photo ? "border-[#2CBD71]" : "border-[#E4E7EF]"
                     }`}
                     aria-label="Show product photo"
                   >
@@ -226,7 +226,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
                     product.inStock && optionsReady
                       ? alreadyInCart
                         ? "bg-[#2CBD71]"
-                        : "bg-[#1148C0] hover:bg-[#0D3A99]"
+                        : "bg-[#1F9D55] hover:bg-[#18864A]"
                       : "cursor-not-allowed bg-[#E4E7EF] text-[#6B6B7A]"
                   }`}
                 >
