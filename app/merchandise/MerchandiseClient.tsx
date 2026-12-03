@@ -341,7 +341,7 @@ export default function MerchandiseClient({
   };
 
   return (
-    <div className="shop-market min-h-screen overflow-x-hidden bg-[#F5F5F5] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#222]">
+    <div className="shop-market min-h-screen overflow-x-hidden bg-[#F5F5F5] bg-[linear-gradient(90deg,#FAF8F4_50%,#F5F5F5_50%)] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#222]">
       <header className="bg-white">
         <div className="mx-auto flex w-full max-w-[1400px] items-center gap-3 px-3 py-3 sm:gap-5 sm:px-5">
           <h1 className="shop-wordmark !m-0 shrink-0 !text-left !text-[#191919]">
