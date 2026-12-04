@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import MerchandiseClient from "./MerchandiseClient";
-import ShopDepartmentIndex from "@/components/merchandise/ShopDepartmentIndex";
 import ShopDropshipGuide from "@/components/merchandise/ShopDropshipGuide";
 import { loadActiveMerchandise, type MerchItem } from "@/lib/dropship/catalog";
 import { SHOP_DEPARTMENTS, shopDepartmentUrl } from "@/lib/dropship/shop-search";
@@ -80,7 +79,6 @@ export default async function MerchandisePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c") }} />
       <MerchandiseClient initialMerchandise={items} promoAds={promoAds} />
       <ShopDropshipGuide />
-      <ShopDepartmentIndex />
     </>
   );
 }
