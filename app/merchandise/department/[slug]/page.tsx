@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
-import ShopDepartmentIndex from "@/components/merchandise/ShopDepartmentIndex";
 import { canOptimizeRemoteImage } from "@/lib/image-hosts";
 import { formatKes, loadActiveMerchandise, type MerchItem } from "@/lib/dropship/catalog";
 import { shopDepartmentByCategory, shopDepartmentUrl, type ShopDepartment } from "@/lib/dropship/shop-search";
@@ -119,7 +118,6 @@ export default async function MerchandiseDepartmentPage({ params }: { params: Pr
           )}
         </div>
       </div>
-      <ShopDepartmentIndex currentSlug={department.slug} />
     </>
   );
 }
