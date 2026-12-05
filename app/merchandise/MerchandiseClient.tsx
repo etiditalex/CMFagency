@@ -39,13 +39,12 @@ function priceLabel(amount: number): string {
   return `KSh ${Math.round(amount).toLocaleString("en-KE")}`;
 }
 
-function DealLane({ title, pill, pillClass, items }: { title: string; pill: string; pillClass: string; items: MerchItem[] }) {
+function DealLane({ title, items }: { title: string; items: MerchItem[] }) {
   if (!items.length) return null;
   return (
-    <div className="min-w-0 bg-white px-3 py-3">
+    <div className="min-w-0 bg-white p-4 lg:px-5">
       <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
         <h3 className="shop-lane-title !m-0 !text-left !text-[#222]">{title}</h3>
-        <span className={`rounded-full px-2.5 py-1 text-[12px] font-normal text-[#222] ${pillClass}`}>{pill}</span>
       </div>
       <div role="region" aria-label={title} className="grid auto-cols-[calc((100%_-_0.5rem)/2)] grid-flow-col snap-x snap-mandatory gap-2 overflow-x-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3 sm:overflow-visible">
         {items.map((item) => {
@@ -54,10 +53,10 @@ function DealLane({ title, pill, pillClass, items }: { title: string; pill: stri
             <Link key={`${title}-${item.id}`} href={`/merchandise/${item.id}`} className="min-w-0 snap-start break-words">
               <span className="relative block aspect-square overflow-hidden bg-white [&_img]:object-contain">
                 <ProductPhoto src={item.image} alt={item.name} sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 15vw" />
-                {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-normal leading-4 text-white">-{off}%</span> : null}
               </span>
-              <span className="shop-card-title mt-1 line-clamp-2 min-h-8 text-left">{item.name}</span>
-              <strong className="shop-price mt-1 block text-left">{priceLabel(item.price)}</strong>
+              <strong className="mt-2 block text-left text-base font-bold leading-tight text-[#191919]">{priceLabel(item.price)}</strong>
+              {off && item.originalPrice != null ? <del className="block text-xs text-[#666]">{priceLabel(item.originalPrice)}</del> : null}
+              <span className="mt-1 line-clamp-2 text-left text-xs leading-4 text-[#444]">{item.name}</span>
             </Link>
           );
         })}
@@ -477,11 +476,20 @@ export default function MerchandiseClient({
         ) : null}
 
         {browsing && (bundleRow.length > 0 || superRow.length > 0) ? (
-          <section aria-labelledby="deals-title">
-            <h2 id="deals-title" className="shop-section-title !mb-2 !text-left !text-[#191919]">Today&apos;s deals</h2>
-            <div className="mb-3 grid gap-4 rounded-xl bg-[#F6F7FB] p-2 sm:p-4 lg:grid-cols-2">
-              <DealLane title="Bundle deals" pill="Lowest prices in the shop" pillClass="bg-[#FFF6DD]" items={bundleRow} />
-              <DealLane title="SuperDeals" pill={maxOff ? `Up to ${maxOff}% off` : "Featured prices"} pillClass="bg-[#FEEBEB]" items={superDealsRow} />
+          <section aria-labelledby="deals-title" className="mb-4 bg-[#24252A] bg-cover bg-center p-4 sm:p-7 lg:p-9" style={{ backgroundImage: "linear-gradient(100deg,rgba(18,19,25,.84),rgba(18,19,25,.68)),url(https://res.cloudinary.com/dyfnobo9r/image/upload/f_auto,q_auto,w_1440/v1768448265/HighFashionAudition202514_kwly2p.jpg)" }}>
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-4 text-white">
+              <div>
+                <h2 id="deals-title" className="!m-0 !text-left !text-2xl !font-bold !text-white">Today&apos;s deals</h2>
+                <a href="#shop-products" className="mt-3 inline-block bg-white px-4 py-2 text-sm font-semibold text-[#191919]">Shop now</a>
+              </div>
+              <div className="flex flex-wrap gap-5 text-sm">
+                <p className="border-l-2 border-white/60 pl-3"><strong className="block text-lg">{bundleRow.length + superDealsRow.length}</strong>Featured products</p>
+                {maxOff > 0 && <p className="border-l-2 border-white/60 pl-3"><strong className="block text-lg">{maxOff}%</strong>Highest discount</p>}
+              </div>
+            </div>
+            <div className="grid gap-4 lg:grid-cols-2">
+              <DealLane title="Bundle deals" items={bundleRow} />
+              <DealLane title="SuperDeals" items={superDealsRow} />
             </div>
           </section>
         ) : null}
