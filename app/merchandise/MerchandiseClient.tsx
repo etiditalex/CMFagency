@@ -83,8 +83,10 @@ function ProductPhoto({ src, alt, sizes }: { src: string; alt: string; sizes: st
 
 export default function MerchandiseClient({
   initialMerchandise,
+  departments = [],
   promoAds = [],
 }: {
+  departments?: import("@/lib/dropship/shop-search").ShopDepartment[];
   initialMerchandise: MerchItem[];
   promoAds?: BlogSidebarAdRow[];
 }) {
@@ -391,6 +393,9 @@ export default function MerchandiseClient({
         ) : null}
 
         <nav aria-label="Shop categories" className="mb-3 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {departments.filter(d => !categories.some(c => c.toLowerCase() === d.id.toLowerCase())).map(d => (
+            <Link key={d.slug} href={shopDepartmentPath(d)} className="flex w-[76px] shrink-0 items-center justify-center text-center text-xs">{d.id}</Link>
+          ))}
           {categories.map((category) => {
             const active = selectedCategory === category;
             const sample = category === "All" ? featured[0] : merchandise.find((item) => item.category === category && item.image);
@@ -417,15 +422,15 @@ export default function MerchandiseClient({
               <p className="!m-0 !text-left !text-[28px] !font-bold !leading-none !tracking-normal !text-white">CMF</p>
               <p className="!m-0 !text-left !text-[28px] !font-bold !leading-none !tracking-normal !text-[#FF4FD8]">SALE</p>
             </div>
-            <div className="relative grid min-h-[240px] lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
-              <div className="flex flex-col justify-end px-3 py-4 sm:px-5 sm:pb-5">
+            <div className="relative grid min-h-[240px] grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1.15fr)_minmax(300px,0.85fr)]">
+              <div className="min-w-0 flex flex-col justify-end px-3 py-4 sm:px-5 sm:pb-5">
                 <p className="!m-0 !text-left !text-[16px] !font-bold !leading-6 !text-white">Sale on now</p>
-                <div className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div className="mt-3 flex flex-wrap gap-2 lg:flex-nowrap lg:overflow-x-auto">
                   {heroTickets.length
                     ? heroTickets.map((item) => {
                         const savedAmount = item.originalPrice != null && item.originalPrice > item.price ? item.originalPrice - item.price : null;
                         return (
-                          <Link key={item.id} href={`/merchandise/${item.id}`} className="w-[132px] shrink-0 rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
+                          <Link key={item.id} href={`/merchandise/${item.id}`} className="min-w-0 flex-[1_1_110px] lg:flex-none lg:w-[132px] rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
                             <strong className="block text-[14px] font-bold leading-5 text-[#FF2751]">{savedAmount != null ? `${priceLabel(savedAmount)} OFF` : priceLabel(item.price)}</strong>
                             <span className="mt-0.5 block text-[11px] leading-4 text-[#FF7D97]">from {priceLabel(item.price)}</span>
                             <span className="mt-2 block truncate text-[12px] font-bold text-[#FF2751]">{item.category || "CMF Shop"}</span>
@@ -436,7 +441,7 @@ export default function MerchandiseClient({
                         const department = shopDepartmentBySlug(slug);
                         if (!department) return null;
                         return (
-                          <Link key={department.slug} href={shopDepartmentPath(department)} className="w-[132px] shrink-0 rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
+                          <Link key={department.slug} href={shopDepartmentPath(department)} className="min-w-0 flex-[1_1_110px] lg:flex-none lg:w-[132px] rounded-md border border-[#ffd0dc] bg-white px-2 py-2 text-left">
                             <strong className="block text-[14px] font-bold leading-5 text-[#FF2751]">{department.title.replace(" in Kenya", "")}</strong>
                             <span className="mt-0.5 block text-[11px] leading-4 text-[#FF7D97]">Shop this department</span>
                             <span className="mt-2 block truncate text-[12px] font-bold text-[#FF2751]">Kenya shillings</span>
@@ -451,7 +456,7 @@ export default function MerchandiseClient({
                   const href = item ? `/merchandise/${item.id}` : fallback ? shopDepartmentPath(fallback) : "/merchandise";
                   const label = index === 0 ? "Top deals" : item?.category || fallback?.title.replace(" in Kenya", "") || "Fashion";
                   return (
-                    <Link key={href + index} href={href} className={`relative min-h-[180px] overflow-hidden ${index === 0 ? "bg-[#12324A]" : "bg-[#4A3014]"}`}>
+                    <Link key={href + index} href={href} className={`relative min-w-0 min-h-[180px] overflow-hidden max-sm:[&_img]:object-contain ${index === 0 ? "bg-[#12324A]" : "bg-[#4A3014]"}`}>
                       {item?.image ? <ProductPhoto src={item.image} alt={item.name} sizes="280px" /> : null}
                       <span className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
                       <span className={`absolute left-3 top-3 text-[16px] font-bold ${index === 0 ? "text-[#9AD7FF]" : "text-[#FFD7A8]"}`}>{label}</span>

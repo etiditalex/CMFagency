@@ -1,9 +1,10 @@
+import { getShopDepartments } from "@/lib/dropship/departments-server";
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
 import MerchandiseClient from "./MerchandiseClient";
 import ShopDropshipGuide from "@/components/merchandise/ShopDropshipGuide";
 import { loadActiveMerchandise, type MerchItem } from "@/lib/dropship/catalog";
-import { SHOP_DEPARTMENTS, shopDepartmentUrl } from "@/lib/dropship/shop-search";
+import { shopDepartmentUrl } from "@/lib/dropship/shop-search";
 import { getApprovedBlogSidebarAds } from "@/lib/blog-server";
 import { SITE_URL } from "@/lib/site-url";
 
@@ -39,7 +40,7 @@ async function fetchMerchandiseForSeo(): Promise<MerchItem[]> {
 }
 
 export default async function MerchandisePage() {
-  const [items, promoAds] = await Promise.all([fetchMerchandiseForSeo(), getApprovedBlogSidebarAds()]);
+  const [items, promoAds, departments] = await Promise.all([fetchMerchandiseForSeo(), getApprovedBlogSidebarAds(), getShopDepartments()]);
   const itemListJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -52,7 +53,7 @@ export default async function MerchandisePage() {
       {
         "@type": "ItemList",
         name: "Shop departments",
-        itemListElement: SHOP_DEPARTMENTS.map((department, index) => ({
+        itemListElement: departments.map((department, index) => ({
           "@type": "ListItem",
           position: index + 1,
           name: department.title,
@@ -77,7 +78,7 @@ export default async function MerchandisePage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c") }} />
-      <MerchandiseClient initialMerchandise={items} promoAds={promoAds} />
+      <MerchandiseClient departments={departments} initialMerchandise={items} promoAds={promoAds} />
       <ShopDropshipGuide />
     </>
   );

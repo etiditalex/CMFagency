@@ -1,3 +1,4 @@
+import { getShopDepartments } from "@/lib/dropship/departments-server";
 import { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { blogLastModifiedDate, getPublishedBlogsForSitemap } from "@/lib/blog-server";
@@ -5,7 +6,7 @@ import { getPublishedFormsForSitemap } from "@/lib/forms-server";
 import { CFMA_TICKET_LOCATIONS } from "@/lib/cfma-ticket-locations";
 import { getPublishedJobListings } from "@/lib/job-board-listings";
 import { SITE_URL } from "@/lib/site-url";
-import { SHOP_DEPARTMENTS, shopDepartmentPath } from "@/lib/dropship/shop-search";
+import { shopDepartmentPath } from "@/lib/dropship/shop-search";
 
 /** Do not run multi-query Supabase work during `next build` (Vercel 60s prerender limit). */
 export const dynamic = "force-dynamic";
@@ -66,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route.priority,
   }));
 
-  const departmentEntries: MetadataRoute.Sitemap = SHOP_DEPARTMENTS.map((department) => ({
+  const departmentEntries: MetadataRoute.Sitemap = (await getShopDepartments()).map((department) => ({
     url: `${baseUrl}${shopDepartmentPath(department)}`,
     lastModified: now,
     changeFrequency: "daily" as const,

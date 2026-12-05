@@ -1,10 +1,11 @@
+import { getShopDepartments } from "@/lib/dropship/departments-server";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 
-import { SHOP_DEPARTMENTS, shopDepartmentPath } from "@/lib/dropship/shop-search";
+import { shopDepartmentPath } from "@/lib/dropship/shop-search";
 
 /** Crawlable department links. Each row is a page Google can show under the shop result. */
-export default function ShopDepartmentIndex({ currentSlug }: { currentSlug?: string }) {
+export default async function ShopDepartmentIndex({ currentSlug }: { currentSlug?: string }) {
   return (
     <nav aria-label="Shop departments" className="border-b border-[#E4E7EF] bg-white">
       <div className="container-custom py-6">
@@ -13,7 +14,7 @@ export default function ShopDepartmentIndex({ currentSlug }: { currentSlug?: str
           Fashion, electronics, phones, computers, beauty, and more. Each department has its own page so shoppers can find it in Google.
         </p>
         <ul className="divide-y divide-[#E4E7EF] border-y border-[#E4E7EF]">
-          {SHOP_DEPARTMENTS.map((department) => {
+          {(await getShopDepartments()).map((department) => {
             const current = department.slug === currentSlug;
             return (
               <li key={department.slug}>

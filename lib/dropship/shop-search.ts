@@ -119,7 +119,12 @@ export function shopDepartmentBySlug(slug: string): ShopDepartment | null {
 
 export function shopDepartmentByCategory(category: string): ShopDepartment | null {
   const key = category.trim().toLowerCase();
-  return SHOP_DEPARTMENTS.find((department) => department.id.toLowerCase() === key) ?? null;
+  const known = SHOP_DEPARTMENTS.find(department => department.id.toLowerCase() === key || department.slug === key);
+  if (known) return known;
+  const id = category.trim();
+  const slug = key.normalize("NFKC").replace(new RegExp("[^\\p{L}\\p{N}]+", "gu"), "-").replace(/^-+|-+$/g, "");
+  if (!slug) return null;
+  return { id, slug, title: `${id} in Kenya`, query: id, description: `Shop ${id} in Kenya at CMF Shop. View products and prices in Kenyan shillings.` };
 }
 
 export function shopDepartmentPath(department: ShopDepartment): string {

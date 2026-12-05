@@ -1,7 +1,8 @@
+import { getShopDepartments } from "@/lib/dropship/departments-server";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createClient } from "@supabase/supabase-js";
-import { SHOP_DEPARTMENTS, shopDepartmentPath } from "@/lib/dropship/shop-search";
+import { shopDepartmentPath } from "@/lib/dropship/shop-search";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://cmfagency.co.ke").replace(/\/$/, "");
 const FALLBACK_OG_IMAGE =
@@ -87,7 +88,7 @@ const SHOP_FOOTER_COLUMNS: { title: string; items: { label: string; href?: strin
   },
 ];
 
-export default function MerchandiseLayout({ children }: { children: React.ReactNode }) {
+export default async function MerchandiseLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
@@ -96,7 +97,7 @@ export default function MerchandiseLayout({ children }: { children: React.ReactN
           <h2>Shopping with CMF in Kenya</h2>
           <p>Browse products from CMF and its suppliers. Each product page explains who fulfils the order. Prices are in Kenya shillings.</p>
           <nav aria-label="Shop departments" className="shop-footer-departments">
-            {SHOP_DEPARTMENTS.map((department) => (
+            {(await getShopDepartments()).map((department) => (
               <Link key={department.slug} href={shopDepartmentPath(department)}>
                 {department.title.replace(" in Kenya", "")}
               </Link>

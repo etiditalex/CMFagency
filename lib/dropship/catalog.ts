@@ -130,16 +130,18 @@ async function selectMerchandise(
   return ((basic.data ?? []) as Record<string, unknown>[]).map(mapMerchRow);
 }
 
-export async function loadActiveMerchandise(supabase: SupabaseClient, limit = 1000): Promise<MerchItem[]> {
-  return selectMerchandise(supabase, (columns) =>
-    supabase
+export async function loadActiveMerchandise(supabase: SupabaseClient, limit = 1000, category?: string): Promise<MerchItem[]> {
+  return selectMerchandise(supabase, (columns) => {
+    const query = supabase
       .from("merchandise_items")
       .select(columns)
-      .eq("is_active", true)
+      .eq("is_active", true);
+    if (category) query.ilike("category", category);
+    return query
       .order("sort_order", { ascending: true })
       .order("id", { ascending: true })
-      .limit(limit)
-  );
+      .limit(limit);
+  });
 }
 
 export async function loadProductById(supabase: SupabaseClient, id: number): Promise<MerchItem | null> {

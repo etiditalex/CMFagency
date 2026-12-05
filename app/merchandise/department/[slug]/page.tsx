@@ -1,3 +1,4 @@
+import { getShopDepartments } from "@/lib/dropship/departments-server";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { createClient } from "@supabase/supabase-js";
 import ShopDepartmentIndex from "@/components/merchandise/ShopDepartmentIndex";
 import { canOptimizeRemoteImage } from "@/lib/image-hosts";
 import { formatKes, loadActiveMerchandise, type MerchItem } from "@/lib/dropship/catalog";
-import { shopDepartmentBySlug, shopDepartmentUrl, type ShopDepartment } from "@/lib/dropship/shop-search";
+import { shopDepartmentByCategory, shopDepartmentUrl, type ShopDepartment } from "@/lib/dropship/shop-search";
 import { SITE_URL } from "@/lib/site-url";
 
 export const revalidate = 300;
@@ -18,8 +19,8 @@ async function loadDepartmentProducts(department: ShopDepartment): Promise<Merch
   if (!supabaseUrl || !supabaseAnonKey) return [];
   const supabase = createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false } });
   try {
-    const items = await loadActiveMerchandise(supabase);
-    return items.filter((item) => item.category.trim().toLowerCase() === department.id.toLowerCase() && item.inStock);
+    const items = await loadActiveMerchandise(supabase, 1000, department.id);
+    return items.filter((item) => shopDepartmentByCategory(item.category)?.slug === department.slug && item.inStock);
   } catch {
     return [];
   }
@@ -27,7 +28,7 @@ async function loadDepartmentProducts(department: ShopDepartment): Promise<Merch
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const department = shopDepartmentBySlug(slug);
+  const department = (await getShopDepartments()).find(entry => entry.slug === slug);
   if (!department) return { title: "Shop department | Changer Fusions" };
   const url = shopDepartmentUrl(department);
   const title = `${department.title} | CMF Shop`;
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function MerchandiseDepartmentPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const department = shopDepartmentBySlug(slug);
+  const department = (await getShopDepartments()).find(entry => entry.slug === slug);
   if (!department) notFound();
   const products = await loadDepartmentProducts(department);
   const url = shopDepartmentUrl(department);

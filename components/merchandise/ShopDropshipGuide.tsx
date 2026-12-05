@@ -1,6 +1,7 @@
+import { getShopDepartments } from "@/lib/dropship/departments-server";
 import Link from "next/link";
 
-import { SHOP_DEPARTMENTS, shopDepartmentPath } from "@/lib/dropship/shop-search";
+import { shopDepartmentPath } from "@/lib/dropship/shop-search";
 
 const FAQS = [
   {
@@ -29,7 +30,7 @@ const FAQS = [
   },
 ] as const;
 
-export default function ShopDropshipGuide() {
+export default async function ShopDropshipGuide() {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -67,7 +68,7 @@ export default function ShopDropshipGuide() {
 
         <h3>Departments you can shop</h3>
         <p>
-          {SHOP_DEPARTMENTS.map((department, index) => (
+          {(await getShopDepartments()).map((department, index) => (
             <span key={department.slug}>
               {index > 0 ? ", " : null}
               <Link href={shopDepartmentPath(department)}>{department.title.replace(" in Kenya", "")}</Link>
