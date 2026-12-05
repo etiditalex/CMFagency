@@ -47,13 +47,13 @@ function DealLane({ title, pill, pillClass, items }: { title: string; pill: stri
         <h3 className="shop-lane-title !m-0 !text-left !text-[#222]">{title}</h3>
         <span className={`rounded-full px-2.5 py-1 text-[12px] font-normal text-[#222] ${pillClass}`}>{pill}</span>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div role="region" aria-label={title} className="grid auto-cols-[calc((100%_-_0.5rem)/2)] grid-flow-col snap-x snap-mandatory gap-2 overflow-x-auto sm:grid-flow-row sm:grid-cols-3 sm:gap-3 sm:overflow-visible">
         {items.map((item) => {
           const off = discountPercent(item.price, item.originalPrice);
           return (
-            <Link key={`${title}-${item.id}`} href={`/merchandise/${item.id}`} className="min-w-0 break-words">
+            <Link key={`${title}-${item.id}`} href={`/merchandise/${item.id}`} className="min-w-0 snap-start break-words">
               <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
-                <ProductPhoto src={item.image} alt={item.name} sizes="(max-width: 1023px) 30vw, 15vw" />
+                <ProductPhoto src={item.image} alt={item.name} sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 15vw" />
                 {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-normal leading-4 text-white">-{off}%</span> : null}
               </span>
               <span className="shop-card-title mt-1 line-clamp-2 block min-h-8 text-left">{item.name}</span>
