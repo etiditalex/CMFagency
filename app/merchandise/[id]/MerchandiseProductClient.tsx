@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { MERCHANDISE_SHIPPING } from "@/lib/dropship/shipping";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { Check, ChevronRight, ShieldCheck, ShoppingCart, Star, Truck, X } from "lucide-react";
@@ -15,6 +16,7 @@ import KesPrice from "@/app/merchandise/KesPrice";
 export type ProductDetail = MerchItem;
 
 export default function MerchandiseProductClient({ product }: { product: ProductDetail }) {
+  const router = useRouter();
   const { addToCart, cart } = useCart();
   const photos = [product.image, ...product.gallery].filter(Boolean);
   const [photo, setPhoto] = useState(photos[0] ?? "");
@@ -59,7 +61,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
           <span className="line-clamp-1 text-[#151321]">{product.name}</span>
         </nav>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(220px,0.75fr)]">
           <div className="overflow-hidden rounded-3xl border border-[#E4E7EF] bg-white">
             <button
               type="button"
@@ -133,23 +135,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
               ) : null}
               {off ? <span className="text-sm font-normal text-[#F00633]">-{off}%</span> : null}
             </div>
-            {product.description ? <p className="mt-4 text-sm leading-relaxed text-[#6B6B7A]">{product.description}</p> : null}
-            <ul className="mt-6 space-y-3 border-t border-[#E4E7EF] pt-5 text-sm text-[#151321]">
-              <li className="flex gap-2">
-                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
-                <span>
-                  {product.source === "aliexpress"
-                    ? "We place this order with the supplier after you pay. Estimated delivery to Kenya is usually 7–20 days."
-                    : "This item ships from our own stock to addresses in Kenya."}
-                </span>
-              </li>
-              <li className="flex gap-2">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
-                <span>Pay with M-Pesa or card. The charge is in Kenya shillings on this site.</span>
-              </li>
-              <li>Shipping charged at CMF checkout: KSh {MERCHANDISE_SHIPPING.toLocaleString("en-KE")}.</li>
-              <li><Link href="/contact" className="underline">Ask CMF about delivery, import charges or returns before ordering</Link></li>
-            </ul>
+
 
             <div className="mt-6 space-y-4">
               {product.sizes.length > 0 ? (
@@ -221,6 +207,7 @@ export default function MerchandiseProductClient({ product }: { product: Product
                       color: variant.color || null,
                       quantity: qty,
                     });
+                    router.push("/cart");
                   }}
                   className={`inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-white ${
                     product.inStock && optionsReady
@@ -245,7 +232,25 @@ export default function MerchandiseProductClient({ product }: { product: Product
 
 
           </div>
+          <aside className="min-w-0 rounded-2xl border border-[#E4E7EF] bg-white p-5"><h2 className="!text-left !text-lg">Delivery and payment</h2><ul className="mt-6 space-y-3 border-t border-[#E4E7EF] pt-5 text-sm text-[#151321]">
+              <li className="flex gap-2">
+                <Truck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
+                <span>
+                  {product.source === "aliexpress"
+                    ? "We place this order with the supplier after you pay. Estimated delivery to Kenya is usually 7–20 days."
+                    : "This item ships from our own stock to addresses in Kenya."}
+                </span>
+              </li>
+              <li className="flex gap-2">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#1148C0]" />
+                <span>Pay with M-Pesa or card. The charge is in Kenya shillings on this site.</span>
+              </li>
+              <li>Shipping charged at CMF checkout: KSh {MERCHANDISE_SHIPPING.toLocaleString("en-KE")}.</li>
+              <li><Link href="/contact" className="underline">Ask CMF about delivery, import charges or returns before ordering</Link></li>
+            </ul></aside>
+
         </div>
+        {product.description ? <section className="mt-4 rounded-2xl border border-[#E4E7EF] bg-white p-5"><h2 className="!text-left !text-lg">Product details</h2><p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-[#6B6B7A]">{product.description}</p></section> : null}
       </div>
 
       <AnimatePresence>

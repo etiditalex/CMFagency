@@ -6,7 +6,6 @@ import { ShoppingCart, Trash2, Plus, Minus, ArrowLeft, AlertCircle, CheckCircle2
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import PaystackPop from "@paystack/inline-js";
 import { useCart } from "@/contexts/CartContext";
 import {
   GENERIC_PAYMENT_FAILURE,
@@ -182,6 +181,7 @@ export default function CartPage() {
       }
 
       if (useInline && json.reference && json.amount_subunit != null && json.email && json.currency) {
+        const { default: PaystackPop } = await import("@paystack/inline-js");
         const paystack = new PaystackPop();
         paystack.newTransaction({
           key: process.env.NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY!,
@@ -259,23 +259,23 @@ export default function CartPage() {
               </Link>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(340px,1fr)]">
               {/* Cart Items */}
-              <div className="lg:col-span-2 space-y-4">
+              <div className="min-w-0 space-y-3">
                 {cart.map((item, index) => (
                   <motion.div
                     key={item.key}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ duration: 0.6, delay: index * 0.1 }}
-                    className="bg-white rounded-xl shadow-lg p-6 flex flex-col md:flex-row gap-4"
+                    className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 rounded-2xl border border-[#E4E7EF] bg-white p-4 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-5"
                   >
-                    <div className="relative w-full md:w-32 h-32 flex-shrink-0">
+                    <div className="relative aspect-square w-full">
                       <Image
                         src={item.image}
                         alt={item.name}
                         fill
-                        className="object-cover rounded-lg"
+                        className="object-contain rounded-lg"
                       />
                     </div>
                     <div className="flex-1 flex flex-col justify-between">
@@ -341,7 +341,7 @@ export default function CartPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, delay: 0.2 }}
-                  className="bg-white rounded-xl shadow-lg p-6 sticky top-24"
+                  className="rounded-2xl border border-[#E4E7EF] bg-white p-4 sm:p-6"
                 >
                   <h2 className="text-2xl font-bold text-gray-900 mb-6">Order Summary</h2>
 
