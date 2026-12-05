@@ -43,7 +43,7 @@ function DealLane({ title, pill, pillClass, items }: { title: string; pill: stri
   if (!items.length) return null;
   return (
     <div className="min-w-0 bg-white px-3 py-3">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-3 flex flex-wrap items-center justify-center gap-2">
         <h3 className="shop-lane-title !m-0 !text-left !text-[#222]">{title}</h3>
         <span className={`rounded-full px-2.5 py-1 text-[12px] font-normal text-[#222] ${pillClass}`}>{pill}</span>
       </div>
@@ -52,11 +52,11 @@ function DealLane({ title, pill, pillClass, items }: { title: string; pill: stri
           const off = discountPercent(item.price, item.originalPrice);
           return (
             <Link key={`${title}-${item.id}`} href={`/merchandise/${item.id}`} className="min-w-0 snap-start break-words">
-              <span className="relative block aspect-square overflow-hidden bg-[#F7F7F7]">
+              <span className="relative block aspect-square overflow-hidden bg-white [&_img]:object-contain">
                 <ProductPhoto src={item.image} alt={item.name} sizes="(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 15vw" />
                 {off ? <span className="absolute left-1 top-1 bg-[#FF4747] px-1 text-[11px] font-normal leading-4 text-white">-{off}%</span> : null}
               </span>
-              <span className="shop-card-title mt-1 line-clamp-2 block min-h-8 text-left">{item.name}</span>
+              <span className="shop-card-title mt-1 line-clamp-2 min-h-8 text-left">{item.name}</span>
               <strong className="shop-price mt-1 block text-left">{priceLabel(item.price)}</strong>
             </Link>
           );
@@ -243,11 +243,16 @@ export default function MerchandiseClient({
   const deals = [...featured]
     .filter(item => discountPercent(item.price, item.originalPrice))
     .sort((a, b) => (discountPercent(b.price, b.originalPrice) ?? 0) - (discountPercent(a.price, a.originalPrice) ?? 0));
-  const bundleRow = [...featured].sort((a, b) => a.price - b.price).slice(0, 8);
+  const bundleRow = [...featured].sort((a, b) => a.price - b.price).slice(0, 3);
   const superRow = (deals.length ? deals : featured).slice(0, 8);
+  const bundleIds = new Set(bundleRow.map(item => item.id));
+  const remaining = featured.filter(item => !bundleIds.has(item.id));
+  const superDealsRow = remaining.sort((a, b) =>
+    (discountPercent(b.price, b.originalPrice) ?? 0) - (discountPercent(a.price, a.originalPrice) ?? 0)
+  ).slice(0, 3);
   const heroTickets = superRow.slice(0, 3);
   const heroTiles = [superRow[0], featured.find((item) => item.id !== superRow[0]?.id) ?? featured[1]].filter(Boolean) as MerchItem[];
-  const maxOff = deals.reduce((max, item) => Math.max(max, discountPercent(item.price, item.originalPrice) ?? 0), 0);
+  const maxOff = superDealsRow.reduce((max, item) => Math.max(max, discountPercent(item.price, item.originalPrice) ?? 0), 0);
   const categories = useMemo(() => {
     const names = new Set<string>(SUPPLIER_DEPARTMENTS.map((item) => item.id));
     for (const item of merchandise) {
@@ -474,9 +479,9 @@ export default function MerchandiseClient({
         {browsing && (bundleRow.length > 0 || superRow.length > 0) ? (
           <section aria-labelledby="deals-title">
             <h2 id="deals-title" className="shop-section-title !mb-2 !text-left !text-[#191919]">Today&apos;s deals</h2>
-            <div className="mb-3 grid gap-3 lg:grid-cols-2">
+            <div className="mb-3 grid gap-4 rounded-xl bg-[#F6F7FB] p-2 sm:p-4 lg:grid-cols-2">
               <DealLane title="Bundle deals" pill="Lowest prices in the shop" pillClass="bg-[#FFF6DD]" items={bundleRow} />
-              <DealLane title="SuperDeals" pill={maxOff ? `Up to ${maxOff}% off` : "Featured prices"} pillClass="bg-[#FEEBEB]" items={superRow} />
+              <DealLane title="SuperDeals" pill={maxOff ? `Up to ${maxOff}% off` : "Featured prices"} pillClass="bg-[#FEEBEB]" items={superDealsRow} />
             </div>
           </section>
         ) : null}
